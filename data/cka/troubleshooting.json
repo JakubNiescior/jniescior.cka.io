@@ -1,0 +1,452 @@
+[
+  {
+    "id": "cka-001",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "recall",
+    "q": "Pod api-7 in namespace shop is Pending. Show its scheduling conditions and recent events before changing anything.",
+    "options": [],
+    "answer": "kubectl -n shop describe pod api-7",
+    "explain": "The describe output includes conditions and events. Scheduler events can reveal insufficient resources or hostPort conflicts.",
+    "source": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-002",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "recall",
+    "q": "The app container in Pod api-7 (namespace shop) restarted. Retrieve logs from its previous terminated instance.",
+    "options": [],
+    "answer": "kubectl -n shop logs api-7 -c app --previous",
+    "explain": "Current logs describe the new container instance. --previous selects the previous instance if its logs are still available.",
+    "source": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-003",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "recall",
+    "q": "Get snapshot logs from every container in Pod api-7 in namespace shop, prefixing lines with their source.",
+    "options": [],
+    "answer": "kubectl -n shop logs api-7 --all-containers=true --prefix",
+    "explain": "--all-containers includes sidecars, and --prefix identifies which Pod/container emitted a line. This is a snapshot, not a follow stream.",
+    "source": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-004",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "recall",
+    "q": "Node worker-2 is NotReady. Inspect its conditions, allocated resources and events through the API.",
+    "options": [],
+    "answer": "kubectl describe node worker-2",
+    "explain": "Node conditions and events provide evidence about kubelet health, pressure and reachability. They are a starting point, not a diagnosis by themselves.",
+    "source": "https://kubernetes.io/docs/tasks/debug/debug-cluster/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-005",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "recall",
+    "q": "On a Linux node using systemd, inspect the kubelet service and its journal after a failed upgrade.",
+    "options": [],
+    "answer": "sudo systemctl status kubelet\nsudo journalctl -xeu kubelet",
+    "explain": "These node-local checks work independently of kubectl when the API is unavailable. Investigate the actual kubelet error before restarting components.",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-006",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "recall",
+    "q": "On a node with crictl installed and its CRI endpoint configured, list running and exited containers, then read logs for container ID abc123.",
+    "options": [],
+    "answer": "sudo crictl ps -a\nsudo crictl logs abc123",
+    "explain": "crictl talks directly to a CRI-compatible runtime. It is useful when kubectl cannot reach the API or when inspecting control-plane containers.",
+    "source": "https://kubernetes.io/docs/tasks/debug/debug-cluster/crictl/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-007",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "recall",
+    "q": "Metrics Server is healthy. Show recent CPU/memory consumption for nodes, then Pods in namespace shop.",
+    "options": [],
+    "answer": "kubectl top node\nkubectl -n shop top pod",
+    "explain": "top uses the resource metrics pipeline. It is not a historical monitoring database or a replacement for detailed OS profiling.",
+    "source": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_top/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-008",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "recall",
+    "q": "CoreDNS uses the standard k8s-app=kube-dns label. Read DNS Pod logs in kube-system.",
+    "options": [],
+    "answer": "kubectl -n kube-system logs -l k8s-app=kube-dns",
+    "explain": "CoreDNS retains the kube-dns label for compatibility. Logs can reveal failed upstream queries, permissions errors or configuration problems.",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-009",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "recall",
+    "q": "Inspect EndpointSlices backing the kube-dns Service in kube-system.",
+    "options": [],
+    "answer": "kubectl -n kube-system get endpointslice -l kubernetes.io/service-name=kube-dns",
+    "explain": "The service-name label connects EndpointSlices to their Service. Compare the reported addresses and ports with the DNS Pods.",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-010",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "recall",
+    "q": "Pod api-7 in namespace shop uses a distroless image; its container app has no shell. Add an interactive busybox:1.28 ephemeral debug container targeting app. Assume permission, admission policy and runtime support allow this.",
+    "options": [],
+    "answer": "kubectl -n shop debug -it api-7 --image=busybox:1.28 --target=app",
+    "explain": "Ephemeral containers add debugging tools without replacing the application image. --target requests the target container process namespace; runtime support is required.",
+    "source": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-011",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "recall",
+    "q": "Inspect the full API representation, including status, of Pod api-7 in namespace shop.",
+    "options": [],
+    "answer": "kubectl -n shop get pod api-7 -o yaml --show-managed-fields",
+    "explain": "YAML prints the object rather than a summary table. --show-managed-fields retains metadata.managedFields, which is otherwise omitted.",
+    "source": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_get/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-012",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "recall",
+    "q": "Deployment api in namespace shop is rolling out. Watch its rollout status from the command line.",
+    "options": [],
+    "answer": "kubectl -n shop rollout status deployment/api",
+    "explain": "Rollout status reports progress rather than merely showing that a Deployment object exists. A stalled rollout still requires inspection of Pods and events.",
+    "source": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-013",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "A Pod is unschedulable with Insufficient cpu, yet node CPU usage is low. What should you compare first?",
+    "options": [
+      "Measured CPU usage with CPU limits only",
+      "Sum of scheduled CPU requests plus this Pod request with node allocatable CPU",
+      "Pod restart counts with Service ports",
+      "Container image sizes with free disk"
+    ],
+    "answer": 1,
+    "explain": "Scheduling uses resource requests, not current observed CPU utilization. Low live usage does not imply enough unallocated requested capacity.",
+    "source": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-014",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "A Pod is scheduled but Waiting with image-pull errors. What is the most relevant first investigation?",
+    "options": [
+      "Increase the Service NodePort",
+      "Delete the node object",
+      "Check the image reference, registry reachability and pull credentials",
+      "Change the PodDisruptionBudget"
+    ],
+    "answer": 2,
+    "explain": "ImagePullBackOff means Kubernetes could not pull the image, for example because the image name is invalid or private-registry credentials are missing. Check the registry and its authentication configuration rather than changing workload networking objects.",
+    "source": "https://kubernetes.io/docs/concepts/containers/images/#imagepullbackoff",
+    "category": "cka"
+  },
+  {
+    "id": "cka-015",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "A container remains running but its readiness probe fails. What is the intended effect for ordinary Service traffic?",
+    "options": [
+      "The Pod is marked unready and stops receiving regular traffic from matching Services",
+      "The kubelet must immediately restart the container",
+      "The Deployment is deleted",
+      "The Service becomes ExternalName"
+    ],
+    "answer": 0,
+    "explain": "Readiness gates traffic eligibility, not container restarts. Liveness and startup probes have different restart-related purposes.",
+    "source": "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-016",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "A slow-starting application is repeatedly killed by liveness checks. Which probe design directly addresses startup time?",
+    "options": [
+      "Remove all health checks forever",
+      "Use readiness to restart the process",
+      "Shorten the liveness failure threshold",
+      "Add a startup probe; liveness/readiness wait until it succeeds"
+    ],
+    "answer": 3,
+    "explain": "Startup probes allow initialization to finish before liveness and readiness probing begins. Their failure threshold and period should cover the expected startup window.",
+    "source": "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-017",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "A Linux container saturates its configured CPU limit. Which outcome is expected from CPU enforcement?",
+    "options": [
+      "Guaranteed OOM kill",
+      "CPU throttling rather than termination solely for CPU overuse",
+      "Automatic HPA creation",
+      "Its CPU request is silently doubled"
+    ],
+    "answer": 1,
+    "explain": "CPU limits constrain CPU time. They do not by themselves terminate the container; memory limits use different enforcement.",
+    "source": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-018",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "An application process is OOM-killed after its container exceeds its memory limit. What is the useful next action?",
+    "options": [
+      "Raise the Service port",
+      "Remove all node taints",
+      "Inspect memory consumption and the configured memory limit, including memory-backed emptyDir usage",
+      "Only increase the CPU request"
+    ],
+    "answer": 2,
+    "explain": "Memory limits can trigger an OOM kill. Memory-backed emptyDir pages also count toward memory usage, so include them in the investigation.",
+    "source": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-019",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "Node Ready becomes Unknown and conditions say Kubelet stopped posting node status. Which interpretation is best?",
+    "options": [
+      "The node controller lacks recent kubelet status; investigate node/kubelet reachability",
+      "All application containers have certainly exited",
+      "The node is healthy but merely cordoned",
+      "The cluster has no StorageClass"
+    ],
+    "answer": 0,
+    "explain": "Unknown is not proof that each container has stopped. Inspect the node and kubelet, including connectivity and node-local logs.",
+    "source": "https://kubernetes.io/docs/tasks/debug/debug-cluster/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-020",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "The API server is temporarily unreachable, but workers and their runtime remain healthy. What can still happen?",
+    "options": [
+      "New Deployments can be submitted without the API",
+      "All running containers must immediately stop",
+      "Existing Pods may keep running while API-driven changes are unavailable",
+      "etcd automatically exposes the kubectl API"
+    ],
+    "answer": 2,
+    "explain": "API server failure does not inherently stop existing workloads on healthy nodes. Creating or reconciling changes through the unavailable API is a separate matter.",
+    "source": "https://kubernetes.io/docs/tasks/debug/debug-cluster/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-021",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "You delete the API mirror Pod of a static control-plane Pod. Why does the control-plane container remain?",
+    "options": [
+      "The scheduler owns static Pods",
+      "The Service recreates it",
+      "The mirror Pod is the actual runtime process",
+      "The kubelet manages the static Pod independently of its API mirror"
+    ],
+    "answer": 3,
+    "explain": "The mirror is an API representation. Deleting it does not remove the kubelet-managed static Pod or its source manifest.",
+    "source": "https://kubernetes.io/docs/tasks/configure-pod-container/static-pod/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-022",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "Why is kube-apiserver.yaml.backup unsafe inside staticPodPath?",
+    "options": [
+      "YAML backup files are encrypted automatically",
+      "The kubelet reads non-dot files regardless of extension, so both files can be treated as manifests",
+      "The scheduler deletes all backup files",
+      "Only JSON manifests are allowed"
+    ],
+    "answer": 1,
+    "explain": "The static Pod directory is not filtered by filename extension. Keep backup manifests outside that directory.",
+    "source": "https://kubernetes.io/docs/tasks/configure-pod-container/static-pod/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-023",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "NetworkPolicy objects are accepted, but tests show no traffic isolation. What prerequisite may be missing?",
+    "options": [
+      "A network implementation that enforces NetworkPolicy",
+      "A second namespace named network",
+      "A LoadBalancer Service for every Pod",
+      "A larger etcd snapshot"
+    ],
+    "answer": 0,
+    "explain": "The API resource can exist without enforcement. The cluster network implementation must support and enforce NetworkPolicy.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-024",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "A Service listens on port 80, but the application listens on 8080. The selector matches healthy Pods. Which field should map to 8080?",
+    "options": [
+      "metadata.generation",
+      "spec.clusterIP",
+      "spec.ports[].targetPort",
+      "spec.type"
+    ],
+    "answer": 2,
+    "explain": "port is the Service-facing port; targetPort identifies the destination port on the backend. A correct selector cannot compensate for a wrong targetPort.",
+    "source": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-025",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "A selector-based Service has no usable backend endpoints. Which investigation is best before changing kube-proxy?",
+    "options": [
+      "Force the Service ClusterIP to 127.0.0.1",
+      "Restart every control-plane node",
+      "Switch all Pods to hostNetwork",
+      "Compare the Service selector with Pod labels and inspect Pod readiness"
+    ],
+    "answer": 3,
+    "explain": "Service selectors identify backend Pods; failed readiness probes make them ineligible for regular Service traffic (readiness reference: https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/#probe-results). Check these before debugging the Service proxy data plane.",
+    "source": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-026",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "A diagnostic Pod cannot resolve kubernetes.default. What does the DNS troubleshooting guide check early?",
+    "options": [
+      "The etcd peer port only",
+      "The Pod /etc/resolv.conf and CoreDNS Pods, logs, Service and EndpointSlices",
+      "The HPA maximum replica count only",
+      "A PVC reclaim policy only"
+    ],
+    "answer": 1,
+    "explain": "Check client resolver configuration as well as DNS-server health and reachability. A DNS failure is not automatically an application bug.",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-027",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "kubectl top fails because the resource metrics API is unavailable. Does that alone prove a node CPU problem?",
+    "options": [
+      "No; check Metrics Server and the resource metrics pipeline first",
+      "Yes; top only fails when nodes have zero free CPU",
+      "Yes; the scheduler and Metrics Server are the same process",
+      "No; top reads only local browser storage"
+    ],
+    "answer": 0,
+    "explain": "top requires Metrics Server and its API. Missing metrics and exhausted compute are distinct failure modes.",
+    "source": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_top/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-028",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "kubectl exec -- sh fails because the image contains no shell. Which debugging technique avoids rebuilding the application image?",
+    "options": [
+      "Change the Service to ExternalName",
+      "Add an allowed ephemeral debug container",
+      "Increase PVC capacity",
+      "Set every probe to HTTP port 443"
+    ],
+    "answer": 1,
+    "explain": "An ephemeral container can supply tools absent from a minimal image. It still requires suitable permissions, admission policy and runtime capabilities.",
+    "source": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-029",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "A cluster has no kube-proxy DaemonSet, yet Services work. Which explanation is valid?",
+    "options": [
+      "Services work only accidentally without kube-proxy",
+      "CoreDNS always replaces kube-proxy packet processing",
+      "A network implementation may provide its own Service proxy data plane",
+      "Every Service must therefore be headless"
+    ],
+    "answer": 2,
+    "explain": "kube-proxy is the default implementation, not the only possible one. Some network implementations integrate their own Service proxying.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-030",
+    "track": "CKA",
+    "domain": "Troubleshooting",
+    "type": "mcq",
+    "q": "A drain waits because evicting a healthy Pod would violate its PDB. What is the safe interpretation?",
+    "options": [
+      "The PDB is enforcing the voluntary-disruption budget; restore capacity or deliberately revise the budget",
+      "The node must be power-cycled immediately",
+      "All PDBs should be deleted as a standard fix",
+      "A Pod cannot be rescheduled once drained"
+    ],
+    "answer": 0,
+    "explain": "Drain normally respects PDBs through safe eviction. Bypassing the budget can break the availability guarantee it was intended to protect.",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/",
+    "category": "cka"
+  }
+]

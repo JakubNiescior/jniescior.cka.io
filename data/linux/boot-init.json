@@ -1,0 +1,310 @@
+[
+  {
+    "id": "lnx-001",
+    "category": "linux",
+    "domain": "boot-init",
+    "type": "mcq",
+    "q": "On a SysVinit host, where is the ctrlaltdel action configured so an administrator can remove the reboot binding?",
+    "answer": 2,
+    "explain": "(owner's Q1) The ctrlaltdel entry in /etc/inittab defines the action when init receives the corresponding signal; reload the file with telinit q after editing. This is legacy SysVinit configuration, not systemd configuration.",
+    "source": "https://learning.lpi.org/en/learning-materials/101-500/101/101.3/101.3_01/",
+    "commands": [
+      "inittab",
+      "telinit",
+      "systemctl"
+    ],
+    "options": [
+      "The udev rules directory",
+      "The kernel boot-argument file",
+      "/etc/inittab",
+      "The NFS export table"
+    ]
+  },
+  {
+    "id": "lnx-002",
+    "category": "linux",
+    "domain": "boot-init",
+    "type": "mcq",
+    "q": "In a conventional BIOS boot from a local disk, which component receives control from firmware and loads the operating-system kernel?",
+    "answer": 1,
+    "explain": "(owner's Q2) Firmware selects a boot device and transfers control to bootloader code, which loads the kernel. This question explicitly describes BIOS boot, not every possible firmware boot path.",
+    "source": "https://www.gnu.org/software/grub/manual/legacy/grub.html#Overview",
+    "commands": [
+      "grub-install"
+    ],
+    "options": [
+      "The system service manager",
+      "The disk bootloader",
+      "The network super-server",
+      "A userspace login shell"
+    ]
+  },
+  {
+    "id": "lnx-003",
+    "category": "linux",
+    "domain": "boot-init",
+    "type": "multi",
+    "q": "A SysVinit default should start a usable operating session. Which TWO numbered runlevels instead halt or reboot the machine?",
+    "answer": [
+      0,
+      4
+    ],
+    "explain": "(owner's Q3) Runlevel 0 halts and runlevel 6 reboots. Neither should be the initdefault value; meanings of other multi-user levels vary by distribution.",
+    "source": "https://manpages.debian.org/bookworm/sysvinit-core/init.8.en.html",
+    "commands": [
+      "init",
+      "inittab",
+      "runlevel"
+    ],
+    "options": [
+      "Runlevel zero",
+      "Runlevel one",
+      "Runlevel three",
+      "Runlevel five",
+      "Runlevel six"
+    ]
+  },
+  {
+    "id": "lnx-007",
+    "category": "linux",
+    "domain": "boot-init",
+    "type": "multi",
+    "q": "Assume the SysVinit versions of these utilities and root privileges. Which TWO commands request an immediate reboot?",
+    "answer": [
+      0,
+      2
+    ],
+    "explain": "(owner's Q7) shutdown -r now and telinit 6 request reboot immediately; +10 schedules it later. telinit 0 halts, while shutdown -k only warns and does not perform the shutdown.",
+    "source": "https://manpages.debian.org/bookworm/sysvinit-core/shutdown.8.en.html",
+    "commands": [
+      "shutdown",
+      "telinit"
+    ],
+    "options": [
+      "shutdown -r now",
+      "shutdown -r +10 \"Reboot in ten minutes\"",
+      "telinit 6",
+      "telinit 0",
+      "shutdown -k now \"Notification only\""
+    ]
+  },
+  {
+    "id": "lnx-008",
+    "category": "linux",
+    "domain": "boot-init",
+    "type": "multi",
+    "q": "Which THREE names identify init/service-manager implementations used by Linux distributions, including historical ones?",
+    "answer": [
+      1,
+      2,
+      4
+    ],
+    "explain": "(owner's Q8) SysVinit, Upstart and systemd implement system initialization and service management. Upstart and SysVinit are historical contexts here; GRUB is a bootloader and udev handles device events.",
+    "source": "https://learning.lpi.org/en/learning-materials/101-500/101/101.2/101.2_01/",
+    "commands": [
+      "init",
+      "systemctl",
+      "udevadm",
+      "grub-install"
+    ],
+    "options": [
+      "GNU GRUB",
+      "systemd",
+      "Upstart",
+      "udev",
+      "SysVinit"
+    ]
+  },
+  {
+    "id": "lnx-009",
+    "category": "linux",
+    "domain": "boot-init",
+    "type": "input",
+    "q": "Give only the basename of the /proc file containing the arguments used to start the running kernel.",
+    "answer": "cmdline",
+    "explain": "(owner's Q9) The full path is /proc/cmdline. It reports the boot command line for this running kernel, not the contents of a future GRUB configuration.",
+    "source": "https://man7.org/linux/man-pages/man5/proc_cmdline.5.html",
+    "commands": [
+      "proc-cmdline"
+    ],
+    "accept": [
+      "cmdline"
+    ]
+  },
+  {
+    "id": "lnx-011",
+    "category": "linux",
+    "domain": "boot-init",
+    "type": "multi",
+    "q": "On a SysVinit installation using runlevel 1 for single-user operation, which TWO commands ask init to enter that maintenance level? Assume root privileges.",
+    "answer": [
+      2,
+      3
+    ],
+    "explain": "(owner's Q11) init 1 and telinit 1 request runlevel 1; runlevel only reports the previous and current levels. Single-user mode reduces running services but is not proof that a filesystem is unmounted or safe to repair.",
+    "source": "https://manpages.debian.org/bookworm/sysvinit-core/init.8.en.html",
+    "commands": [
+      "init",
+      "telinit",
+      "runlevel",
+      "shutdown"
+    ],
+    "options": [
+      "shutdown -r now",
+      "shutdown -k now \"Maintenance warning\"",
+      "init 1",
+      "telinit 1",
+      "runlevel"
+    ]
+  },
+  {
+    "id": "lnx-012",
+    "category": "linux",
+    "domain": "boot-init",
+    "type": "mcq",
+    "q": "In a traditional SysVinit boot with no init= override and no initramfs helper to consider, which executable normally becomes PID 1 on the root filesystem?",
+    "answer": 1,
+    "explain": "(owner's Q12) The traditional executable is /sbin/init. Real systems may first execute an initramfs /init; this question excludes that early-userspace stage. Kernel init=/rdinit= reference: https://www.kernel.org/doc/html/latest/admin-guide/kernel-parameters.html",
+    "source": "https://manpages.debian.org/bookworm/sysvinit-core/init.8.en.html",
+    "commands": [
+      "init",
+      "kernel-init",
+      "inittab",
+      "proc-cmdline"
+    ],
+    "options": [
+      "A shared object named /lib/init.so",
+      "/sbin/init",
+      "The text configuration /etc/inittab",
+      "The boot-argument file /proc/cmdline"
+    ]
+  },
+  {
+    "id": "lnx-013",
+    "category": "linux",
+    "domain": "boot-init",
+    "type": "input",
+    "q": "Name the utility that reads the kernel ring buffer, where early boot messages may still be available. Enter the command without pipes.",
+    "answer": "dmesg",
+    "explain": "(owner's Q13) dmesg prints messages retained in the kernel ring buffer, which may have wrapped or been cleared. Access can require elevated privileges; journalctl -k is a separate systemd-journal interface.",
+    "source": "https://man7.org/linux/man-pages/man1/dmesg.1.html",
+    "commands": [
+      "dmesg",
+      "journalctl"
+    ],
+    "accept": [
+      "dmesg",
+      "sudo dmesg",
+      "/bin/dmesg",
+      "/usr/bin/dmesg"
+    ]
+  },
+  {
+    "id": "lnx-014",
+    "category": "linux",
+    "domain": "boot-init",
+    "type": "mcq",
+    "q": "Which utility broadcasts a maintenance notice to logged-in users' terminals, subject to terminal access permissions?",
+    "answer": 2,
+    "explain": "(owner's Q14) wall broadcasts a message to logged-in terminals; ordinary users cannot override all terminal permissions. mesg controls whether other users may write to the current terminal.",
+    "source": "https://man7.org/linux/man-pages/man1/wall.1.html",
+    "commands": [
+      "wall",
+      "mesg",
+      "runlevel",
+      "dmesg"
+    ],
+    "options": [
+      "runlevel",
+      "mesg",
+      "wall",
+      "dmesg"
+    ]
+  },
+  {
+    "id": "lnx-015",
+    "category": "linux",
+    "domain": "boot-init",
+    "type": "mcq",
+    "q": "Which standard kernel command-line word reduces normal console output during startup?",
+    "answer": 0,
+    "explain": "(owner's Q15) quiet reduces normal boot-message output; it does not guarantee a completely silent boot or disable kernel logging. Console verbosity and retained log messages are different things.",
+    "source": "https://learning.lpi.org/en/learning-materials/101-500/101/101.2/101.2_01/",
+    "commands": [
+      "kernel-quiet",
+      "dmesg"
+    ],
+    "options": [
+      "quiet",
+      "verbose=0",
+      "nomesg",
+      "silent"
+    ]
+  },
+  {
+    "id": "lnx-016",
+    "category": "linux",
+    "domain": "boot-init",
+    "type": "mcq",
+    "q": "Which kernel-command-line assignment asks the systemd system manager to boot to rescue.target?",
+    "answer": 4,
+    "explain": "(owner's Q16) systemd.unit selects the target for the system manager. rescue.target is a maintenance environment; do not confuse it with the more minimal emergency.target.",
+    "source": "https://www.freedesktop.org/software/systemd/man/latest/systemd.html#systemd.unit=",
+    "commands": [
+      "systemd-unit",
+      "systemctl"
+    ],
+    "options": [
+      "systemd.target=rescue.target",
+      "systemd.runlevel=rescue.target",
+      "systemd.service=rescue.target",
+      "systemd.default=rescue.target",
+      "systemd.unit=rescue.target"
+    ]
+  },
+  {
+    "id": "lnx-017",
+    "category": "linux",
+    "domain": "boot-init",
+    "type": "mcq",
+    "q": "For GRUB Legacy 0.97, you directly edit the menu.lst file actually read at boot; there is no distribution generator in this scenario. How do those saved menu changes become effective?",
+    "answer": 3,
+    "explain": "(owner's Q17) GRUB Legacy reads its menu configuration when loaded, so a direct menu.lst edit requires no rebuild. GRUB 2 is different: changes to /etc/default/grub normally require grub-mkconfig or a distribution wrapper such as update-grub.",
+    "source": "https://www.gnu.org/software/grub/manual/legacy/grub.html#Interface",
+    "commands": [
+      "grub-legacy-config",
+      "grub-install",
+      "grub-mkconfig",
+      "update-grub",
+      "grub-defaults"
+    ],
+    "options": [
+      "Send a reload signal to a running GRUB daemon",
+      "Reinstall GRUB on disk with grub-install",
+      "Launch the interactive grub shell to compile the menu",
+      "No regeneration or reinstall is needed; GRUB reads the saved file on its next start"
+    ]
+  },
+  {
+    "id": "lnx-020",
+    "category": "linux",
+    "domain": "boot-init",
+    "type": "mcq",
+    "q": "Which GRUB Legacy menu directive sets the countdown, in seconds, before the default entry starts?",
+    "answer": 2,
+    "explain": "(owner's Q20) In GRUB Legacy, timeout N sets the wait before automatically booting the default entry. GRUB 2 configuration commonly exposes this through GRUB_TIMEOUT in /etc/default/grub.",
+    "source": "https://www.gnu.org/software/grub/manual/legacy/grub.html#timeout",
+    "commands": [
+      "grub-timeout",
+      "grub-legacy-config",
+      "grub-defaults",
+      "grub-mkconfig"
+    ],
+    "options": [
+      "The hiddenmenu directive",
+      "The splashimage directive",
+      "The timeout directive",
+      "The title directive"
+    ]
+  }
+]

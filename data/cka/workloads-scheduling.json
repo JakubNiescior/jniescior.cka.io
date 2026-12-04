@@ -1,0 +1,227 @@
+[
+  {
+    "id": "cka-076",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "recall",
+    "q": "Deployment api in shop has retained revision 2, which you have checked is the desired configuration. Roll back to that specific revision.",
+    "options": [],
+    "answer": "kubectl -n shop rollout undo deployment/api --to-revision=2",
+    "explain": "undo restores the earlier Pod template, not external database state. Inspect rollout status and application health after the change.",
+    "source": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-back-a-deployment",
+    "category": "cka"
+  },
+  {
+    "id": "cka-077",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "recall",
+    "q": "Before rolling back Deployment api in shop, list retained revisions and inspect revision 2.",
+    "options": [],
+    "answer": "kubectl -n shop rollout history deployment/api\nkubectl -n shop rollout history deployment/api --revision=2",
+    "explain": "History helps identify the intended Pod template. A revision only remains available while retained by the Deployment history policy.",
+    "source": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-078",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "recall",
+    "q": "Create ConfigMap app-config in shop with literal key LOG_LEVEL=info.",
+    "options": [],
+    "answer": "kubectl -n shop create configmap app-config --from-literal=LOG_LEVEL=info",
+    "explain": "Each --from-literal argument becomes a key/value entry in ConfigMap data. Repeat the flag to supply multiple entries.",
+    "source": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-079",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "recall",
+    "q": "Write a Secret named demo-auth in shop with type Opaque and stringData key password set to the obvious placeholder REPLACE_ME. Do not invent real credentials.",
+    "options": [],
+    "answer": "apiVersion: v1\nkind: Secret\nmetadata:\n  name: demo-auth\n  namespace: shop\ntype: Opaque\nstringData:\n  password: REPLACE_ME",
+    "explain": "stringData accepts unencoded strings and is converted into data by the API. Base64 is not encryption; use suitable access controls and encryption at rest for real secrets.",
+    "source": "https://kubernetes.io/docs/concepts/configuration/secret/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-080",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "recall",
+    "q": "Taint node worker-2 with dedicated=database:NoSchedule so new non-tolerating Pods cannot be scheduled there.",
+    "options": [],
+    "answer": "kubectl taint nodes worker-2 dedicated=database:NoSchedule",
+    "explain": "NoSchedule affects new placements, not existing Pods. A toleration permits placement but does not force the workload onto that node.",
+    "source": "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-081",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "recall",
+    "q": "Deployment api in shop has CPU requests on its containers, and resource metrics work. Using kubectl v1.37, create an HPA with 2-6 replicas and target average CPU utilization 60% of requests.",
+    "options": [],
+    "answer": "kubectl -n shop autoscale deployment api --min=2 --max=6 --cpu=60%",
+    "explain": "The utilization target is relative to requested CPU, not the CPU limit. This card uses the documented v1.37 --cpu option; verify flags when using another kubectl version.",
+    "source": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_autoscale/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-082",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "mcq",
+    "q": "Which Deployment change triggers a new rollout revision?",
+    "options": [
+      "Only changing spec.replicas",
+      "Only reading rollout status",
+      "Changing its Pod template, such as a container image",
+      "Editing a Service selector"
+    ],
+    "answer": 2,
+    "explain": "Rollouts are triggered by changes to spec.template. Scaling replicas does not itself produce a new Pod template revision.",
+    "source": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-083",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "mcq",
+    "q": "A container consumes LOG_LEVEL from a ConfigMap as an environment variable. The ConfigMap changes. What updates that running process environment?",
+    "options": [
+      "Nothing automatically; restart/replace the Pod to consume the new value",
+      "CoreDNS immediately rewrites the environment",
+      "A PVC expansion updates it",
+      "The Service refreshes the variable on every request"
+    ],
+    "answer": 0,
+    "explain": "ConfigMap-derived environment variables are not automatically refreshed in running containers. Projected ConfigMap files have different, eventually updated behavior.",
+    "source": "https://kubernetes.io/docs/concepts/configuration/configmap/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-084",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "mcq",
+    "q": "A Pod mounts one ConfigMap key through subPath. How does a later ConfigMap edit reach that mount?",
+    "options": [
+      "Immediately, because subPath watches the API",
+      "It does not receive automatic ConfigMap updates through that subPath mount",
+      "Only after an HPA scale-down",
+      "Only if the Service is headless"
+    ],
+    "answer": 1,
+    "explain": "ConfigMap subPath mounts do not receive updates. Choose an appropriate rollout or mount strategy for configuration changes.",
+    "source": "https://kubernetes.io/docs/concepts/configuration/configmap/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-085",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "mcq",
+    "q": "An HPA targets average CPU utilization, but relevant container CPU requests are absent. Why can scaling fail for that metric?",
+    "options": [
+      "CPU targets are always relative to limits",
+      "CPU metrics require every Pod to use hostNetwork",
+      "The HPA cannot target Deployments",
+      "The utilization denominator is not defined without the relevant CPU request"
+    ],
+    "answer": 3,
+    "explain": "CPU utilization targets use requests as the denominator. The HPA needs both usable metrics and the relevant resource requests.",
+    "source": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-086",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "mcq",
+    "q": "A Pod has a toleration matching a database-node NoSchedule taint. Does that ensure it lands on a database node?",
+    "options": [
+      "Yes; tolerations attract Pods to nodes",
+      "No; it merely removes that taint obstacle, so add placement constraints if needed",
+      "Yes; tolerations bypass all resource checks",
+      "No; tolerations apply only to Services"
+    ],
+    "answer": 1,
+    "explain": "Tolerations allow placement but do not select a node. Use node selectors or affinity when the workload must run on a particular node set.",
+    "source": "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-087",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "mcq",
+    "q": "A node receives a NoExecute taint. A running Pod has no matching toleration. What happens?",
+    "options": [
+      "Only future scheduling is blocked; this Pod is unaffected forever",
+      "The Pod becomes a static Pod",
+      "The Pod is evicted",
+      "The Pod gains a toleration automatically"
+    ],
+    "answer": 2,
+    "explain": "NoExecute can evict already-running Pods as well as preventing new placements. A matching toleration with tolerationSeconds can allow a bounded stay.",
+    "source": "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-088",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "mcq",
+    "q": "A Pod has requiredDuringSchedulingIgnoredDuringExecution node affinity. Its node labels stop matching after placement. What does that rule itself do?",
+    "options": [
+      "It does not evict the already-running Pod merely because those labels changed",
+      "It immediately kills the Pod",
+      "It deletes the Node object",
+      "It converts the rule to a preferred rule"
+    ],
+    "answer": 0,
+    "explain": "Required applies at scheduling time. IgnoredDuringExecution means later label changes do not by themselves evict the running Pod.",
+    "source": "https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-089",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "mcq",
+    "q": "You want zone distribution with a maximum skew of 1, and must refuse a placement that violates the constraint. Which setting expresses that policy?",
+    "options": [
+      "preferredDuringScheduling with weight 1 alone",
+      "nodeName set to any node in zone-a",
+      "A PDB with minAvailable: 1",
+      "topologySpreadConstraints with a zone topologyKey, maxSkew: 1 and whenUnsatisfiable: DoNotSchedule"
+    ],
+    "answer": 3,
+    "explain": "Topology spread expresses distribution over labelled failure domains. DoNotSchedule makes the skew requirement a hard constraint.",
+    "source": "https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-090",
+    "track": "CKA",
+    "domain": "Workloads & Scheduling",
+    "type": "mcq",
+    "q": "A three-replica workload has a PDB with minAvailable: 2 and all replicas healthy. What is its role?",
+    "options": [
+      "Prevent every involuntary node failure",
+      "Prevent Deployment updates from ever replacing Pods",
+      "Limit voluntary evictions so the required number remains healthy",
+      "Guarantee that the application has no connection errors"
+    ],
+    "answer": 2,
+    "explain": "PDBs constrain voluntary disruptions through the eviction mechanism. They do not prevent hardware failures or guarantee application-level availability.",
+    "source": "https://kubernetes.io/docs/tasks/run-application/configure-pdb/",
+    "category": "cka"
+  }
+]

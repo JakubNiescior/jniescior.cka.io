@@ -1,0 +1,302 @@
+[
+  {
+    "id": "cka-056",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "recall",
+    "q": "Write a default-deny ingress baseline named deny-ingress in namespace shop. It must select all Pods and contain no ingress allow rules. Assume an enforcing network plugin; other applicable policies may add allows.",
+    "options": [],
+    "answer": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: deny-ingress\n  namespace: shop\nspec:\n  podSelector: {}\n  policyTypes: [Ingress]",
+    "explain": "An empty Pod selector selects all Pods in shop. With no ingress allow rules, selected Pods are ingress-isolated; other additive policies can still allow traffic.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-057",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "recall",
+    "q": "For policy-controlled Pod-to-Pod ingress, write a NetworkPolicy in shop for Pods app=db allowing TCP 5432 only from Pods app=api in namespaces labelled team=payments. No other policies select these DB Pods; assume an enforcing plugin. Traffic from a destination Pod’s local node is outside this source restriction.",
+    "options": [],
+    "answer": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: db-from-payments\n  namespace: shop\nspec:\n  podSelector:\n    matchLabels:\n      app: db\n  policyTypes: [Ingress]\n  ingress:\n  - from:\n    - namespaceSelector:\n        matchLabels:\n          team: payments\n      podSelector:\n        matchLabels:\n          app: api\n    ports:\n    - protocol: TCP\n      port: 5432",
+    "explain": "Placing both selectors in the same peer entry combines them with AND. Separate entries would broaden access through OR; source egress policy must also permit the connection.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-058",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "recall",
+    "q": "Deployment api in shop listens on TCP 8080 and has a usable selector. Create a ClusterIP Service named api exposing port 80 to that target.",
+    "options": [],
+    "answer": "kubectl -n shop expose deployment api --name=api --port=80 --target-port=8080 --type=ClusterIP",
+    "explain": "expose derives the selector from the Deployment. port is the stable Service port and targetPort is the backend application port.",
+    "source": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-059",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "recall",
+    "q": "List EndpointSlices belonging to Service api in namespace shop.",
+    "options": [],
+    "answer": "kubectl -n shop get endpointslice -l kubernetes.io/service-name=api",
+    "explain": "Do not assume a Service has only one EndpointSlice. The label selects all slices associated with that Service.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/service/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-060",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "recall",
+    "q": "A running Pod dnsutils in namespace shop has nslookup installed. Query Service db in namespace data, using the default cluster DNS suffix cluster.local.",
+    "options": [],
+    "answer": "kubectl -n shop exec dnsutils -- nslookup db.data.svc.cluster.local",
+    "explain": "A fully qualified Service name avoids ambiguity across namespaces. Run the query inside the Pod to test the workload DNS path.",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-061",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "recall",
+    "q": "Gateway API CRDs/controller and Gateway web exist in shop and allow same-namespace HTTPRoutes. Write HTTPRoute api routing HTTP host api.example.com, path prefix /, to Service api port 80 in shop.",
+    "options": [],
+    "answer": "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: api\n  namespace: shop\nspec:\n  parentRefs:\n  - name: web\n  hostnames:\n  - api.example.com\n  rules:\n  - matches:\n    - path:\n        type: PathPrefix\n        value: /\n    backendRefs:\n    - name: api\n      port: 80",
+    "explain": "parentRefs attaches the route to a Gateway, while backendRefs selects the Service and Service port. A matching Gateway listener and a compatible controller are prerequisites.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/gateway/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-062",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "recall",
+    "q": "A working IngressClass public exists. Write a networking.k8s.io/v1 Ingress in shop routing host api.example.com and prefix / to Service api port 80.",
+    "options": [],
+    "answer": "apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: api\n  namespace: shop\nspec:\n  ingressClassName: public\n  rules:\n  - host: api.example.com\n    http:\n      paths:\n      - path: /\n        pathType: Prefix\n        backend:\n          service:\n            name: api\n            port:\n              number: 80",
+    "explain": "The backend number is the Service port, not the Pod targetPort. An Ingress object requires a matching controller to implement traffic routing.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/ingress/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-063",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "recall",
+    "q": "Write a NodePort Service api-node in shop selecting app=api, Service TCP port 80, targetPort 8080 and nodePort 30080. Assume the configured NodePort range includes 30080 and it is free.",
+    "options": [],
+    "answer": "apiVersion: v1\nkind: Service\nmetadata:\n  name: api-node\n  namespace: shop\nspec:\n  type: NodePort\n  selector:\n    app: api\n  ports:\n  - port: 80\n    targetPort: 8080\n    nodePort: 30080\n    protocol: TCP",
+    "explain": "NodePort exposes a node-side port and also allocates a cluster IP. The configured nodePort must be free and within the cluster’s allowed NodePort range.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/service/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-064",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "mcq",
+    "q": "For a Pod-to-Pod connection governed by NetworkPolicy on both ends, what must allow it?",
+    "options": [
+      "Only destination ingress",
+      "Only source egress",
+      "Both source egress and destination ingress",
+      "The newest policy only"
+    ],
+    "answer": 2,
+    "explain": "Traffic must satisfy both directions of isolation. Allowing ingress at the database does not override an egress deny on the client.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-065",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "mcq",
+    "q": "Two ingress NetworkPolicies select the same Pod and allow different clients. How are the rules combined?",
+    "options": [
+      "The allows are unioned; policy order is irrelevant",
+      "The oldest policy wins",
+      "The policies cancel each other",
+      "The narrower policy is an overriding deny"
+    ],
+    "answer": 0,
+    "explain": "NetworkPolicies are additive. A default-deny policy does not override an allow from another applicable policy.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-066",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "mcq",
+    "q": "One NetworkPolicy peer entry contains both namespaceSelector and podSelector. What does it select?",
+    "options": [
+      "All Pods anywhere matching either selector",
+      "Only Pods whose names match the namespace name",
+      "No Pods, because selectors cannot be combined",
+      "Pods matching the podSelector within namespaces matching the namespaceSelector"
+    ],
+    "answer": 3,
+    "explain": "Selectors in one peer entry combine with AND. Two peer entries instead represent alternatives.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-067",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "mcq",
+    "q": "A default-deny egress policy is applied and application name resolution fails. What traffic often needs an explicit allowance?",
+    "options": [
+      "etcd peer gossip from every Pod",
+      "DNS traffic to the actual DNS resolver, typically UDP and TCP 53",
+      "Inbound HTTP on every node",
+      "Only ICMP to the API server"
+    ],
+    "answer": 1,
+    "explain": "Default-deny egress also blocks DNS unless another policy allows it. Allow the actual resolver path and addresses, typically UDP and TCP 53 as shown in the DNS Service port listing (DNS reference: https://kubernetes.io/docs/tasks/administer-cluster/dns-debugging-resolution/).",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-068",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "mcq",
+    "q": "Which Service type supplies a stable cluster-internal virtual IP without requesting a cloud load balancer?",
+    "options": [
+      "ClusterIP",
+      "ExternalName",
+      "Ingress",
+      "GatewayClass"
+    ],
+    "answer": 0,
+    "explain": "ClusterIP is the default Service type. It abstracts the changing set of Pod backends behind a stable cluster-internal endpoint.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/service/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-069",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "mcq",
+    "q": "An ExternalName Service points to db.example.com. What does Kubernetes DNS return?",
+    "options": [
+      "A new Pod address",
+      "An etcd leader IP",
+      "A CNAME for the configured external name, without Service proxying",
+      "A Gateway listener address"
+    ],
+    "answer": 2,
+    "explain": "ExternalName maps names through DNS. It does not configure a TCP proxy or rewrite the remote application protocol.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/service/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-070",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "mcq",
+    "q": "A ClusterIP Service intentionally has no selector and proxies to non-Pod IP endpoints. What supplies its backend addresses?",
+    "options": [
+      "The scheduler discovers them from DNS automatically",
+      "The IngressClass writes them into the Service port",
+      "The kubelet turns every external host into a Pod",
+      "Manually or externally managed EndpointSlices labelled for that Service"
+    ],
+    "answer": 3,
+    "explain": "Without a selector, Kubernetes does not automatically derive EndpointSlices from Pods. Manage the slices explicitly or through a suitable controller.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/service/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-071",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "mcq",
+    "q": "What is required in addition to writing Gateway/HTTPRoute YAML?",
+    "options": [
+      "An Ingress annotation named gateway=true",
+      "Gateway API CRDs and a compatible implementation/controller",
+      "A privileged container in every workload",
+      "A second etcd cluster for each Gateway"
+    ],
+    "answer": 1,
+    "explain": "Gateway API is implemented through custom resources and an implementation. Declaring API objects alone does not provide a data plane.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/gateway/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-072",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "mcq",
+    "q": "Which association is correct for Gateway API?",
+    "options": [
+      "HTTPRoute owns kubelet; GatewayClass owns Pods",
+      "Gateway selects a PersistentVolume and HTTPRoute allocates nodes",
+      "Gateway references a GatewayClass; HTTPRoute attaches to a Gateway",
+      "GatewayClass is a namespaced alias for Service"
+    ],
+    "answer": 2,
+    "explain": "GatewayClass identifies the controller/configuration class, Gateway represents traffic-handling infrastructure, and HTTPRoute describes HTTP routing.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/gateway/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-073",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "mcq",
+    "q": "Why does creating an Ingress object alone not make a web application externally reachable?",
+    "options": [
+      "A matching Ingress controller must implement its routing",
+      "Ingress always creates a database primary first",
+      "Every Ingress requires hostNetwork on its backend",
+      "The API only accepts Ingress objects after a node reboot"
+    ],
+    "answer": 0,
+    "explain": "The API stores desired routing configuration. An Ingress controller fulfills it and has its own provisioning and reachability requirements.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/ingress/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-074",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "mcq",
+    "q": "Two ordinary containers in one Pod need to communicate. Which address scope do they share?",
+    "options": [
+      "Separate Pod IPs and mandatory NodePort",
+      "The API server external address",
+      "Only an ExternalName Service",
+      "One network namespace, so localhost can connect them"
+    ],
+    "answer": 3,
+    "explain": "Containers in the same Pod share its network namespace. A Service is not needed solely for communication between those containers.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-075",
+    "track": "CKA",
+    "domain": "Services & Networking",
+    "type": "mcq",
+    "q": "A LoadBalancer Service remains pending on a bare-metal lab. What prerequisite should you check?",
+    "options": [
+      "Whether all containers expose port 443",
+      "Whether a load-balancer implementation/provider is installed and configured",
+      "Whether the Service has an HPA",
+      "Whether the PVC is ReadWriteMany"
+    ],
+    "answer": 1,
+    "explain": "Kubernetes does not itself supply an external load-balancing component. The provider or installed implementation must fulfill that Service type.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/service/",
+    "category": "cka"
+  }
+]

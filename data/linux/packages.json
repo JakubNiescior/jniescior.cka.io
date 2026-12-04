@@ -1,0 +1,129 @@
+[
+  {
+    "id": "lnx-018",
+    "category": "linux",
+    "domain": "packages",
+    "type": "mcq",
+    "q": "On a Debian-family system, which command refreshes APT's repository package indexes without upgrading installed software?",
+    "answer": 0,
+    "explain": "(owner's Q18) apt-get update retrieves package indexes from configured sources. It is distinct from upgrade, which changes installed packages.",
+    "source": "https://manpages.debian.org/trixie/apt/apt-get.8.en.html",
+    "commands": [
+      "apt-get",
+      "apt-cache",
+      "dpkg"
+    ],
+    "options": [
+      "apt-get update",
+      "apt-get upgrade",
+      "apt-cache depends apt",
+      "dpkg -L apt"
+    ]
+  },
+  {
+    "id": "lnx-019",
+    "category": "linux",
+    "domain": "packages",
+    "type": "mcq",
+    "q": "Which APT cache query shows the dependency relationships declared for a package named tree?",
+    "answer": 2,
+    "explain": "(owner's Q19) The apt-cache subcommand is depends. It reads cached package metadata rather than installing the package, and relationship labels distinguish dependencies from recommendations.",
+    "source": "https://manpages.debian.org/bookworm/apt/apt-cache.8.en.html",
+    "commands": [
+      "apt-cache"
+    ],
+    "options": [
+      "apt-cache depends-on tree",
+      "apt-cache dependencies tree",
+      "apt-cache depends tree",
+      "apt-cache requires tree"
+    ]
+  },
+  {
+    "id": "lnx-023",
+    "category": "linux",
+    "domain": "packages",
+    "type": "mcq",
+    "q": "Which RPM query enumerates all packages recorded as installed in the local database?",
+    "answer": 1,
+    "explain": "(owner's Q23) rpm --query --all, abbreviated rpm -qa, lists installed packages. A --package query inspects a package file, not the entire installed database.",
+    "source": "https://rpm.org/docs/4.20.x/man/rpm.8.html",
+    "commands": [
+      "rpm",
+      "yum",
+      "etc-exports"
+    ],
+    "options": [
+      "yum info kernel",
+      "rpm --query --all",
+      "rpm --query --file /etc/exports",
+      "rpm --query --package kernel.rpm"
+    ]
+  },
+  {
+    "id": "lnx-024",
+    "category": "linux",
+    "domain": "packages",
+    "type": "mcq",
+    "q": "On a legacy YUM system with yum-utils installed, how can you fetch the repository package named kernel without installing it?",
+    "answer": 1,
+    "explain": "(owner's Q24) yumdownloader saves RPM files without installing them. On modern DNF systems, dnf download is the corresponding facility when its command/plugin is available.",
+    "source": "https://access.redhat.com/kb/10154",
+    "commands": [
+      "yumdownloader",
+      "yum",
+      "rpm"
+    ],
+    "options": [
+      "Ask yum info kernel to save its metadata",
+      "Run yumdownloader kernel",
+      "Run rpm --query --all kernel",
+      "Use rpm --query --package kernel.rpm"
+    ]
+  },
+  {
+    "id": "lnx-025",
+    "category": "linux",
+    "domain": "packages",
+    "type": "multi",
+    "q": "For verification of installed file attributes against RPM database metadata, which THREE properties are compared? This is not a downloaded package-signature check.",
+    "answer": [
+      0,
+      1,
+      3
+    ],
+    "explain": "(owner's Q25) RPM file-verification flags T, 5 and S report modification-time, digest and size differences. The historical 5 flag does not imply that all modern packages use MD5; inode numbers and downloaded-package signer identity are not these file attributes.",
+    "source": "https://rpm.org/docs/4.20.x/man/rpm.8.html",
+    "commands": [
+      "rpm"
+    ],
+    "options": [
+      "File modification time",
+      "File content digest, using the algorithm recorded by the package",
+      "Filesystem inode number",
+      "File byte length",
+      "Identity of the GnuPG signer of a downloaded RPM"
+    ]
+  },
+  {
+    "id": "lnx-030",
+    "category": "linux",
+    "domain": "packages",
+    "type": "mcq",
+    "q": "On an RPM system where /etc/exports belongs to an installed package, which query identifies that owning package?",
+    "answer": 1,
+    "explain": "(owner's Q30) rpm -qf /etc/exports is the short form of the ownership query. The premise matters: a locally created file need not be owned by any installed package.",
+    "source": "https://rpm.org/docs/4.20.x/man/rpm.8.html",
+    "commands": [
+      "rpm",
+      "etc-exports"
+    ],
+    "options": [
+      "rpm --freshen /etc/exports",
+      "rpm --query --file /etc/exports",
+      "rpm --query --list /etc/exports",
+      "rpm --query --package /etc/exports",
+      "rpm --query --info /etc/exports"
+    ]
+  }
+]

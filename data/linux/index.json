@@ -1,0 +1,37 @@
+{
+  "id": "linux",
+  "title": "Linux sysadmin (LPIC-1 101 topics)",
+  "note": "29 independently rewritten and sourced practice questions. Covers selected LPIC-1 101-500 objectives, not a complete exam syllabus. SysVinit, Upstart and GRUB Legacy items are historical; owner Q27 (Windows NT) is excluded.",
+  "domains": [
+    {
+      "id": "boot-init",
+      "title": "Boot & init (101.2, 101.3, 102.2)",
+      "file": "boot-init.json",
+      "weight": null
+    },
+    {
+      "id": "hardware",
+      "title": "Hardware & devices (101.1)",
+      "file": "hardware.json",
+      "weight": null
+    },
+    {
+      "id": "packages",
+      "title": "Package management (102.4, 102.5)",
+      "file": "packages.json",
+      "weight": null
+    },
+    {
+      "id": "disks-filesystems",
+      "title": "Disks, LVM & filesystems (102.1, 104.3)",
+      "file": "disks-filesystems.json",
+      "weight": null
+    },
+    {
+      "id": "shared-libraries",
+      "title": "Shared libraries (102.3)",
+      "file": "shared-libraries.json",
+      "weight": null
+    }
+  ]
+}

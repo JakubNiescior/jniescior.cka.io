@@ -1,0 +1,37 @@
+{
+  "id": "cka",
+  "title": "CKA exam",
+  "note": "CKA v1.37 only · 100 original practice questions, not real exam questions.",
+  "domains": [
+    {
+      "id": "Troubleshooting",
+      "title": "Troubleshooting",
+      "file": "troubleshooting.json",
+      "weight": 30
+    },
+    {
+      "id": "Cluster Architecture, Installation & Configuration",
+      "title": "Cluster Architecture, Installation & Configuration",
+      "file": "cluster-architecture.json",
+      "weight": 25
+    },
+    {
+      "id": "Services & Networking",
+      "title": "Services & Networking",
+      "file": "services-networking.json",
+      "weight": 20
+    },
+    {
+      "id": "Workloads & Scheduling",
+      "title": "Workloads & Scheduling",
+      "file": "workloads-scheduling.json",
+      "weight": 15
+    },
+    {
+      "id": "Storage",
+      "title": "Storage",
+      "file": "storage.json",
+      "weight": 10
+    }
+  ]
+}

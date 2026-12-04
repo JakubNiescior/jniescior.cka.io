@@ -1,0 +1,46 @@
+[
+  {
+    "id": "lnx-022",
+    "category": "linux",
+    "domain": "shared-libraries",
+    "type": "mcq",
+    "q": "After installing a trusted shared library into a configured glibc search directory, which utility rebuilds the runtime-loader cache?",
+    "answer": 0,
+    "explain": "(owner's Q22) ldconfig updates library links and the cache normally stored at /etc/ld.so.cache. That is different from a process-specific LD_LIBRARY_PATH setting.",
+    "source": "https://man7.org/linux/man-pages/man8/ldconfig.8.html",
+    "commands": [
+      "ldconfig",
+      "ld-so-cache",
+      "ld-library-path",
+      "apt-cache",
+      "runlevel",
+      "dmesg"
+    ],
+    "options": [
+      "ldconfig",
+      "apt-cache",
+      "runlevel",
+      "dmesg"
+    ]
+  },
+  {
+    "id": "lnx-028",
+    "category": "linux",
+    "domain": "shared-libraries",
+    "type": "mcq",
+    "q": "For an ordinary dynamically linked glibc program outside secure-execution mode, which environment variable can add directories to the runtime shared-library search?",
+    "answer": 2,
+    "explain": "(owner's Q28) LD_LIBRARY_PATH supplies additional loader search directories for that process. It is not an unconditional override of every search mechanism and is ignored in secure-execution mode.",
+    "source": "https://man7.org/linux/man-pages/man8/ld.so.8.html",
+    "commands": [
+      "ld-library-path"
+    ],
+    "options": [
+      "LD_LOAD_PATH",
+      "LD_LIB_PATH",
+      "LD_LIBRARY_PATH",
+      "LD_SHARE_PATH",
+      "LD_RUN_PATH"
+    ]
+  }
+]

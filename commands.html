@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Searchable source-linked command reference">
+  <title>Command reference</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="commands.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#search">Skip to command search</a>
+<main>
+  <header>
+    <p class="eyebrow">Lore extracted / Study pack</p>
+    <h1>Command reference</h1>
+    <p class="versions">Lab examples, not production change plans. No commands run here.</p>
+    <nav aria-label="Study navigation"><a href="./">← Study cards</a><a href="commands.html" aria-current="page">Command reference</a></nav>
+  </header>
+  <noscript><p>JavaScript is required. Serve this folder with a static HTTP server.</p></noscript>
+  <label for="search">Search commands<input id="search" type="search" placeholder="Name, syntax or purpose" disabled></label>
+  <p id="summary" class="summary" role="status" aria-live="polite">Loading command reference…</p>
+  <section id="load-error" class="load-error" role="alert" hidden>
+    <h2>Data could not load</h2><p id="error-message"></p>
+    <p>Check the named JSON file. Study cards may still work.</p>
+    <button id="retry" type="button">Try again</button>
+  </section>
+  <p id="empty" class="hint" hidden>No commands match this search.</p>
+  <div id="command-groups"></div>
+  <footer>Source links open externally only when you choose them. Protect secrets and check destructive commands before running them.</footer>
+</main>
+</body>
+</html>

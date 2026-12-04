@@ -1,0 +1,152 @@
+[
+  {
+    "id": "cka-091",
+    "track": "CKA",
+    "domain": "Storage",
+    "type": "recall",
+    "q": "Write a PVC named data in shop requesting 10Gi, Filesystem, ReadWriteOnce, from an existing StorageClass fast.",
+    "options": [],
+    "answer": "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: data\n  namespace: shop\nspec:\n  storageClassName: fast\n  accessModes: [ReadWriteOnce]\n  volumeMode: Filesystem\n  resources:\n    requests:\n      storage: 10Gi",
+    "explain": "Dynamic provisioning uses the StorageClass and its provisioner; a compatible static PV can instead bind by matching the class name and claim requirements without a live StorageClass object. ReadWriteOnce describes node-level access, not an absolute single-Pod guarantee.",
+    "source": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-092",
+    "track": "CKA",
+    "domain": "Storage",
+    "type": "recall",
+    "q": "A CSI driver named csi.example.com is already installed in a lab. Write StorageClass delayed with that provisioner, WaitForFirstConsumer binding and Retain reclaim policy. Driver-specific parameters are not required in this lab.",
+    "options": [],
+    "answer": "apiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: delayed\nprovisioner: csi.example.com\nvolumeBindingMode: WaitForFirstConsumer\nreclaimPolicy: Retain",
+    "explain": "Delayed binding lets provisioning consider the consuming Pod scheduling constraints. Retain requires deliberate storage reclamation instead of automatic backing-volume deletion.",
+    "source": "https://kubernetes.io/docs/concepts/storage/storage-classes/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-093",
+    "track": "CKA",
+    "domain": "Storage",
+    "type": "recall",
+    "q": "PVC data in shop is Pending. Inspect its events and inspect StorageClass fast to check binding/provisioning configuration.",
+    "options": [],
+    "answer": "kubectl -n shop describe pvc data\nkubectl get storageclass fast -o yaml",
+    "explain": "describe shows detailed information and related events for the PVC. get -o yaml prints the StorageClass object rather than its summary table.",
+    "source": "https://kubernetes.io/docs/reference/generated/kubectl/kubectl-commands/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-094",
+    "track": "CKA",
+    "domain": "Storage",
+    "type": "recall",
+    "q": "PVC data in shop is currently 10Gi. Its CSI driver supports expansion and StorageClass allows it. Request 20Gi by editing the claim, not the PV.",
+    "options": [],
+    "answer": "kubectl -n shop edit pvc data\n# Change spec.resources.requests.storage to: 20Gi",
+    "explain": "Increasing the PVC request triggers backing-volume expansion when supported. Directly changing PV capacity can make the control plane believe resizing already happened.",
+    "source": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-095",
+    "track": "CKA",
+    "domain": "Storage",
+    "type": "mcq",
+    "q": "A WaitForFirstConsumer PVC stays Pending before any consuming Pod exists. What is the correct interpretation?",
+    "options": [
+      "The StorageClass is certainly broken",
+      "This can be expected: binding/provisioning waits for a consuming Pod scheduling decision",
+      "The claim has already lost its data",
+      "The reclaim policy must be Delete"
+    ],
+    "answer": 1,
+    "explain": "WaitForFirstConsumer delays binding and provisioning to account for workload placement. Inspect consumer scheduling and provisioner events before changing the class.",
+    "source": "https://kubernetes.io/docs/concepts/storage/storage-classes/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-096",
+    "track": "CKA",
+    "domain": "Storage",
+    "type": "mcq",
+    "q": "Why can setting spec.nodeName on a Pod interfere with a WaitForFirstConsumer PVC?",
+    "options": [
+      "It automatically deletes the class",
+      "It makes every volume read-only",
+      "It bypasses the scheduler that participates in delayed binding",
+      "It forces RWX access mode"
+    ],
+    "answer": 2,
+    "explain": "The storage guide warns against nodeName with delayed binding. Express node placement through scheduling constraints such as a node selector instead.",
+    "source": "https://kubernetes.io/docs/concepts/storage/storage-classes/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-097",
+    "track": "CKA",
+    "domain": "Storage",
+    "type": "mcq",
+    "q": "A PV uses Retain. Its PVC is deleted after the workload is removed. What is the intended storage lifecycle?",
+    "options": [
+      "The PV becomes released and backing data remains for manual reclamation",
+      "The disk is necessarily wiped immediately",
+      "A new empty PV is automatically bound to the same claim name",
+      "The PV becomes a ConfigMap"
+    ],
+    "answer": 0,
+    "explain": "Retain preserves the storage asset after claim release. It is not automatically ready for arbitrary reuse; reclamation requires deliberate administrative action.",
+    "source": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-098",
+    "track": "CKA",
+    "domain": "Storage",
+    "type": "mcq",
+    "q": "Which statement about ReadWriteOnce is correct?",
+    "options": [
+      "It means one Pod across the entire cluster under all circumstances",
+      "It means every node may write simultaneously",
+      "It guarantees filesystem-level write protection",
+      "It permits read-write mounting on one node; multiple Pods on that node may share it"
+    ],
+    "answer": 3,
+    "explain": "ReadWriteOnce is not a single-Pod exclusivity guarantee. ReadWriteOncePod provides single-Pod constraints for supported CSI volumes.",
+    "source": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-099",
+    "track": "CKA",
+    "domain": "Storage",
+    "type": "mcq",
+    "q": "Which access mode is intended to constrain a supported CSI volume to one Pod across the cluster?",
+    "options": [
+      "ReadOnlyMany",
+      "ReadWriteOncePod",
+      "ReadWriteOnce",
+      "ReadWriteMany"
+    ],
+    "answer": 1,
+    "explain": "ReadWriteOncePod differs from node-scoped ReadWriteOnce. Driver and CSI sidecar support must meet its documented requirements.",
+    "source": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-100",
+    "track": "CKA",
+    "domain": "Storage",
+    "type": "mcq",
+    "q": "A 100Gi PVC has no matching PV, while only 50Gi static PVs exist and no dynamic provisioning can satisfy it. What happens?",
+    "options": [
+      "Kubernetes combines two 50Gi PVs into one claim",
+      "The request is silently reduced to 50Gi",
+      "The PVC remains unbound until suitable storage is available",
+      "The scheduler assigns the PVC to etcd"
+    ],
+    "answer": 2,
+    "explain": "PVC-to-PV binding is one-to-one and must satisfy requested size and other requirements. Kubernetes does not concatenate smaller PVs to satisfy one claim.",
+    "source": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+    "category": "cka"
+  }
+]

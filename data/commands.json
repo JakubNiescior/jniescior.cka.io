@@ -1,0 +1,832 @@
+[
+  {
+    "id": "init",
+    "name": "init (SysV, legacy)",
+    "category": "linux",
+    "summary": "On a SysV host, /sbin/init runs as PID 1 and starts the processes configured for the current runlevel.",
+    "syntax": "/sbin/init [runlevel]",
+    "examples": [
+      {
+        "cmd": "ps -p 1 -o pid,comm,args",
+        "what": "Inspect PID 1 to see which init program this machine actually runs."
+      },
+      {
+        "cmd": "/sbin/init 1",
+        "what": "Disposable SysV lab console only, as root: ask the running init to enter single-user maintenance mode. Services and remote sessions may stop."
+      }
+    ],
+    "notes": "In a traditional boot, firmware starts a bootloader, which loads the kernel. Without early userspace, the kernel normally starts /sbin/init; the init= boot parameter can select another program instead. With an initramfs, /init can run first and hand off to the real root's init. SysV init uses /etc/inittab; /sbin/init on a systemd host may point to systemd instead. Kernel init=/rdinit= reference: https://www.kernel.org/doc/html/latest/admin-guide/kernel-parameters.html",
+    "source": "https://manpages.debian.org/bookworm/sysvinit-core/init.8.en.html"
+  },
+  {
+    "id": "telinit",
+    "name": "telinit (SysV, legacy)",
+    "category": "linux",
+    "summary": "Ask the running SysV init process to change runlevel or reread its configuration.",
+    "syntax": "/sbin/telinit {0|1|2|3|4|5|6|q}",
+    "examples": [
+      {
+        "cmd": "telinit 1",
+        "what": "Disposable SysV lab console only, as root: switch to single-user maintenance mode."
+      },
+      {
+        "cmd": "telinit 6",
+        "what": "Disposable SysV lab only, as root: request a reboot. Runlevel 0 would halt instead."
+      },
+      {
+        "cmd": "telinit q",
+        "what": "Disposable SysV lab only, as root: ask init to reread /etc/inittab without choosing another runlevel."
+      }
+    ],
+    "notes": "telinit is a control interface, unlike runlevel, which only reports state. On systemd hosts, use systemctl to work with targets.",
+    "source": "https://manpages.debian.org/bookworm/sysvinit-core/telinit.8.en.html"
+  },
+  {
+    "id": "inittab",
+    "name": "/etc/inittab (SysV, legacy)",
+    "category": "linux",
+    "summary": "Configure SysV init actions, including the default runlevel and the console Ctrl+Alt+Delete handler.",
+    "syntax": "/etc/inittab — id:runlevels:action:process",
+    "examples": [
+      {
+        "cmd": "id:3:initdefault:",
+        "what": "Illustrative inittab line, not a shell command: select runlevel 3 at boot. Its services depend on the distribution."
+      },
+      {
+        "cmd": "grep -n ':ctrlaltdel:' /etc/inittab",
+        "what": "Find lines mentioning the console key handler; check whether each line is active or starts with a comment marker."
+      }
+    ],
+    "notes": "To disable the SysV init action, comment out its ctrlaltdel entry and have init reread the file; change it only on a disposable lab console. Do not select 0 (halt) or 6 (reboot) as the default. systemd targets do not use this file.",
+    "source": "https://manpages.debian.org/bookworm/sysvinit-core/inittab.5.en.html"
+  },
+  {
+    "id": "shutdown",
+    "name": "shutdown (SysV syntax)",
+    "category": "linux",
+    "summary": "Warn logged-in users and request a timed shutdown or reboot; a warning-only mode leaves the machine running.",
+    "syntax": "/sbin/shutdown [-r|-h|-k] time [message]",
+    "examples": [
+      {
+        "cmd": "shutdown -r now",
+        "what": "Disposable SysV lab only, as root: request a reboot immediately."
+      },
+      {
+        "cmd": "shutdown -k now 'Lab reboot drill only'",
+        "what": "Disposable SysV lab only, as root: broadcast the warning but do not shut down or reboot."
+      }
+    ],
+    "notes": "For SysV shutdown the time argument is required: now means immediately and +10 means ten minutes from now. A quoted warning is a message, not a substitute for the time. Other init systems provide different implementations.",
+    "source": "https://manpages.debian.org/bookworm/sysvinit-core/shutdown.8.en.html"
+  },
+  {
+    "id": "runlevel",
+    "name": "runlevel (SysV, legacy)",
+    "category": "linux",
+    "summary": "Print the previous and current runlevels without changing either one.",
+    "syntax": "runlevel [utmp-file]",
+    "examples": [
+      {
+        "cmd": "runlevel",
+        "what": "Read the host's records. For example, N 2 means no previous level is recorded and the current level is 2."
+      },
+      {
+        "cmd": "runlevel /run/utmp",
+        "what": "Read the specified login accounting file on a SysV system that stores it at /run/utmp."
+      }
+    ],
+    "notes": "A number given as an argument is not a request to switch levels. To request a transition on SysV use telinit. On systemd, check active target units instead.",
+    "source": "https://manpages.debian.org/bookworm/sysvinit-core/runlevel.8.en.html"
+  },
+  {
+    "id": "wall",
+    "name": "wall",
+    "category": "linux",
+    "summary": "Broadcast a short message to logged-in users' terminals.",
+    "syntax": "wall [message | file]",
+    "examples": [
+      {
+        "cmd": "wall 'Lab maintenance starts in ten minutes.'",
+        "what": "Notify users on eligible terminals in a shared lab."
+      },
+      {
+        "cmd": "printf '%s\\n' 'Maintenance complete.' | wall",
+        "what": "Pipe a notice into wall instead of passing the message as an argument."
+      }
+    ],
+    "notes": "Use a lab with consenting users. Delivery depends on terminal access; the superuser can write to terminals that deny ordinary messages. mesg changes that preference rather than sending a broadcast.",
+    "source": "https://man7.org/linux/man-pages/man1/wall.1.html"
+  },
+  {
+    "id": "mesg",
+    "name": "mesg",
+    "category": "linux",
+    "summary": "Inspect or change whether other users can write messages to your terminal.",
+    "syntax": "mesg [y|n]",
+    "examples": [
+      {
+        "cmd": "mesg",
+        "what": "Display the current terminal's message permission."
+      },
+      {
+        "cmd": "mesg n",
+        "what": "Decline ordinary messages on the terminal associated with standard error."
+      },
+      {
+        "cmd": "mesg y",
+        "what": "Allow messages on that terminal again."
+      }
+    ],
+    "notes": "Run from an interactive terminal. This setting is not a broadcast and cannot block a privileged administrator from writing to the terminal.",
+    "source": "https://man7.org/linux/man-pages/man1/mesg.1.html"
+  },
+  {
+    "id": "systemctl",
+    "name": "systemctl",
+    "category": "linux",
+    "summary": "Inspect or control units managed by systemd, including the targets that group boot services.",
+    "syntax": "systemctl [options] command [unit ...]",
+    "examples": [
+      {
+        "cmd": "systemctl get-default",
+        "what": "Print the configured default target; this is not a list of the currently active targets."
+      },
+      {
+        "cmd": "systemctl list-units --type=target --state=active",
+        "what": "List active target units. Several may be active at the same time."
+      }
+    ],
+    "notes": "These queries do not change the system. systemd uses named units such as multi-user.target instead of selecting services from SysV /etc/inittab.",
+    "source": "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html"
+  },
+  {
+    "id": "journalctl",
+    "name": "journalctl",
+    "category": "linux",
+    "summary": "Read the systemd journal and narrow the output by boot or message source.",
+    "syntax": "journalctl [-k] [-b [boot-offset]]",
+    "examples": [
+      {
+        "cmd": "journalctl -k -b",
+        "what": "Show kernel messages that the journal captured during the current boot."
+      },
+      {
+        "cmd": "journalctl -k -b -1",
+        "what": "Show kernel messages from the preceding boot, if its journal is still available."
+      },
+      {
+        "cmd": "journalctl --list-boots",
+        "what": "List boots represented in the available journals before selecting one."
+      }
+    ],
+    "notes": "Visibility depends on journal retention and read permissions. dmesg reads the current kernel ring buffer instead of an archive of earlier boots.",
+    "source": "https://www.freedesktop.org/software/systemd/man/latest/journalctl.html"
+  },
+  {
+    "id": "proc",
+    "name": "/proc/",
+    "category": "linux",
+    "summary": "Browse a virtual filesystem exposing live process and kernel information rather than ordinary files on disk.",
+    "syntax": "/proc/<pid>/... or /proc/sys/...",
+    "examples": [
+      {
+        "cmd": "cat /proc/self/status",
+        "what": "Read the status of the process doing the reading: here, cat itself."
+      },
+      {
+        "cmd": "cat /proc/sys/kernel/hostname",
+        "what": "Read the kernel's current hostname through the sysctl interface without changing it."
+      }
+    ],
+    "notes": "Most entries are read-only; certain writable entries change live kernel settings when a permitted value is accepted. A write is not a disk-backed configuration change that procfs will restore at reboot.",
+    "source": "https://man7.org/linux/man-pages/man5/proc.5.html"
+  },
+  {
+    "id": "proc-cmdline",
+    "name": "/proc/cmdline",
+    "category": "linux",
+    "summary": "Read the arguments supplied to the kernel at this boot.",
+    "syntax": "/proc/cmdline",
+    "examples": [
+      {
+        "cmd": "cat /proc/cmdline",
+        "what": "Display the complete command line for the running kernel."
+      },
+      {
+        "cmd": "grep -ow quiet /proc/cmdline",
+        "what": "Look for the word quiet on the current boot command line without editing it."
+      }
+    ],
+    "notes": "The file is named cmdline directly under /proc. It commonly reflects bootloader input and may include arguments embedded via boot configuration. /proc/<pid>/cmdline describes a userspace process instead.",
+    "source": "https://man7.org/linux/man-pages/man5/proc_cmdline.5.html"
+  },
+  {
+    "id": "dev",
+    "name": "/dev/",
+    "category": "linux",
+    "summary": "Find device nodes that give programs a file-like interface to kernel devices.",
+    "syntax": "/dev/<device-name>",
+    "examples": [
+      {
+        "cmd": "findmnt --target /dev --output TARGET,FSTYPE",
+        "what": "Check which filesystem this environment actually mounts at /dev."
+      },
+      {
+        "cmd": "ls -l /dev/null",
+        "what": "Inspect a character device: the leading c identifies its type, and the two numbers are its major and minor device numbers."
+      }
+    ],
+    "notes": "On typical modern Linux hosts, the kernel maintains nodes in devtmpfs and udev applies permissions and adds useful links. This is not a universal rule that udev mounts plain tmpfs; containers and older systems may differ. udev does not prohibit manual device-node creation.",
+    "source": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/base/Kconfig"
+  },
+  {
+    "id": "udev-rules",
+    "name": "/etc/udev/rules.d/",
+    "category": "linux",
+    "summary": "Keep local rules that match device events and apply actions such as adding a stable device link.",
+    "syntax": "/etc/udev/rules.d/<name>.rules — match-key==\"value\", action-key+=\"value\"",
+    "examples": [
+      {
+        "cmd": "ls /etc/udev/rules.d/",
+        "what": "List local rule files; an empty directory does not mean vendor rules are absent."
+      },
+      {
+        "cmd": "SUBSYSTEM==\"tty\", KERNEL==\"ttyUSB0\", SYMLINK+=\"lab-console\"",
+        "what": "Illustrative .rules line, not a shell command: for a matching ttyUSB0 event, also name the device /dev/lab-console."
+      }
+    ],
+    "notes": "Rule files are processed by filename order across rule directories. A local file overrides a vendor file of the same name. The example matches a kernel name, not a unique adapter; for a particular adapter, match its identifying properties instead. Apply changes only in a disposable lab.",
+    "source": "https://man7.org/linux/man-pages/man7/udev.7.html"
+  },
+  {
+    "id": "udevadm",
+    "name": "udevadm",
+    "category": "linux",
+    "summary": "Look up a device's properties or watch the events processed by udev.",
+    "syntax": "udevadm info [options] | udevadm monitor [options]",
+    "examples": [
+      {
+        "cmd": "udevadm info --query=property --name=/dev/null",
+        "what": "Query the properties known for the named device."
+      },
+      {
+        "cmd": "udevadm monitor --kernel --udev",
+        "what": "Watch incoming kernel events and corresponding processed udev events; press Ctrl+C to stop."
+      }
+    ],
+    "notes": "These commands inspect state; monitor does not create an event or replay rules. Local device policy belongs in /etc/udev/rules.d/.",
+    "source": "https://man7.org/linux/man-pages/man8/udevadm.8.html"
+  },
+  {
+    "id": "mknod",
+    "name": "mknod",
+    "category": "linux",
+    "summary": "Create a special file: a character device, a block device or a named pipe (FIFO).",
+    "syntax": "mknod [options] name type [major minor]",
+    "examples": [
+      {
+        "cmd": "mknod --help",
+        "what": "List supported node types and see which ones require major and minor numbers."
+      },
+      {
+        "cmd": "mknod -m 600 lab.pipe p",
+        "what": "In a disposable lab directory, create an owner-only named pipe. Type p does not take device numbers."
+      },
+      {
+        "cmd": "sudo mknod -m 600 lab.null c 1 3",
+        "what": "Disposable lab only, in a directory you own: create an owner-only character node with the Linux /dev/null device numbers. This creates a node, not hardware; do not replace /dev/null."
+      }
+    ],
+    "notes": "Types b and c require major and minor numbers; creating device nodes normally needs elevated privileges. Creating a node does not create hardware or load a driver. udev is not a replacement for the kernel's permission checks.",
+    "source": "https://man7.org/linux/man-pages/man1/mknod.1.html"
+  },
+  {
+    "id": "lspci",
+    "name": "lspci",
+    "category": "linux",
+    "summary": "Identify PCI devices and inspect the configuration details their hardware makes available.",
+    "syntax": "lspci [-nn] [-vv] [-s slot]",
+    "examples": [
+      {
+        "cmd": "lspci -nn",
+        "what": "List devices with names and numeric vendor and device IDs. Note the slot address at the start of a line."
+      },
+      {
+        "cmd": "lspci -vv -s 03:00.0",
+        "what": "Substitute a slot from your listing. Look for an interrupt assignment where reported; on PCI Express, compare LnkCap (capable speed/width) with LnkSta (negotiated speed/width)."
+      }
+    ],
+    "notes": "A reported PCIe link speed applies to that link, not every bus in the machine or the Ethernet line rate. IRQ and capability fields depend on the device and on access to its PCI configuration space. A vendor ID is not a network MAC address.",
+    "source": "https://man7.org/linux/man-pages/man8/lspci.8.html"
+  },
+  {
+    "id": "dmesg",
+    "name": "dmesg",
+    "category": "linux",
+    "summary": "Read the kernel's current ring buffer to see boot-time and later kernel messages.",
+    "syntax": "dmesg [options]",
+    "examples": [
+      {
+        "cmd": "dmesg | less",
+        "what": "Page through available kernel messages; press q to leave the pager."
+      },
+      {
+        "cmd": "dmesg --level=err,warn",
+        "what": "Display only records whose severity is error or warning."
+      }
+    ],
+    "notes": "The buffer has limited space, so older boot messages can disappear. Kernel policy may restrict reading it. For earlier boots on systemd, look for retained journals rather than assuming dmesg is a boot archive.",
+    "source": "https://man7.org/linux/man-pages/man1/dmesg.1.html"
+  },
+  {
+    "id": "kernel-quiet",
+    "name": "quiet (kernel boot parameter)",
+    "category": "linux",
+    "summary": "Reduce the kernel's console output during startup without silencing every diagnostic.",
+    "syntax": "quiet",
+    "examples": [
+      {
+        "cmd": "quiet",
+        "what": "Illustrative kernel command-line token, not a shell command: request less boot chatter. Experiment with boot settings only in a disposable lab."
+      },
+      {
+        "cmd": "grep -E '(^|[[:space:]])quiet([[:space:]]|$)' /proc/cmdline",
+        "what": "Print the current boot arguments if quiet appears as a separate token."
+      }
+    ],
+    "notes": "quiet concerns console verbosity, not whether the entire kernel message buffer exists. Use dmesg to inspect available messages after boot.",
+    "source": "https://www.kernel.org/doc/html/latest/admin-guide/kernel-parameters.html"
+  },
+  {
+    "id": "systemd-unit",
+    "name": "systemd.unit= (boot parameter)",
+    "category": "linux",
+    "summary": "Override the unit systemd starts in place of its usual default target for a boot.",
+    "syntax": "systemd.unit=<unit-name>",
+    "examples": [
+      {
+        "cmd": "systemd.unit=rescue.target",
+        "what": "Illustrative boot command-line token, not a shell command: select rescue mode on a disposable lab VM's console for maintenance."
+      },
+      {
+        "cmd": "cat /proc/cmdline",
+        "what": "Inspect this boot's arguments for a systemd.unit= override; the file does not list all active units."
+      }
+    ],
+    "notes": "The main system's systemd reads this argument; rd.systemd.unit= selects a unit in the initrd instead. A one-time edit in the boot menu does not change the configured default target.",
+    "source": "https://www.freedesktop.org/software/systemd/man/latest/systemd.html#systemd.unit="
+  },
+  {
+    "id": "grub-legacy-config",
+    "name": "/boot/grub/menu.lst (GRUB Legacy)",
+    "category": "linux",
+    "summary": "Store menu entries and settings that GRUB Legacy 0.97 reads directly at boot.",
+    "syntax": "/boot/grub/menu.lst",
+    "examples": [
+      {
+        "cmd": "grep '^title' /boot/grub/menu.lst",
+        "what": "Read menu entry titles from a Legacy configuration without changing it."
+      },
+      {
+        "cmd": "default 0",
+        "what": "Illustrative menu.lst line, not a shell command: choose the first entry as the default; Legacy numbers menu entries from zero."
+      }
+    ],
+    "notes": "Legacy reads menu.lst when it loads the menu; no reload, generator or reinstall is needed. hiddenmenu hides the menu; title starts and names an entry. Some distribution builds also support splashimage to choose a background image. None of these sets the timeout. GRUB 2 commonly uses a generated grub.cfg instead. Change boot files only in a disposable lab.",
+    "source": "https://www.gnu.org/software/grub/manual/legacy/grub.html#Configuration"
+  },
+  {
+    "id": "grub-timeout",
+    "name": "timeout (GRUB Legacy)",
+    "category": "linux",
+    "summary": "Set how many seconds GRUB Legacy 0.97 waits before starting the default menu entry.",
+    "syntax": "/boot/grub/menu.lst — timeout seconds",
+    "examples": [
+      {
+        "cmd": "timeout 10",
+        "what": "Illustrative menu.lst line, not a shell command: wait ten seconds before automatically booting the default entry."
+      },
+      {
+        "cmd": "grep -E '^[[:space:]]*timeout[[:space:]]' /boot/grub/menu.lst",
+        "what": "Inspect the Legacy timeout directive without editing the menu."
+      }
+    ],
+    "notes": "This is a menu directive, not the shell utility called timeout. In a GRUB 2 generator setup, use GRUB_TIMEOUT in /etc/default/grub instead. Change boot settings only in a disposable lab.",
+    "source": "https://www.gnu.org/software/grub/manual/legacy/grub.html#timeout"
+  },
+  {
+    "id": "grub-mkconfig",
+    "name": "grub-mkconfig (GRUB 2)",
+    "category": "linux",
+    "summary": "Generate a GRUB 2 configuration from settings and scripts; this does not install a bootloader.",
+    "syntax": "grub-mkconfig [-o output-file]",
+    "examples": [
+      {
+        "cmd": "grub-mkconfig --help",
+        "what": "Inspect the generator's options without probing devices or writing a configuration."
+      },
+      {
+        "cmd": "grub-mkconfig",
+        "what": "Disposable lab only: preview the generated configuration on standard output. Device probing may require root; without -o, it does not replace the active grub.cfg."
+      }
+    ],
+    "notes": "Use the distribution's documented output path or wrapper when applying changes. A directly edited generated grub.cfg can be overwritten next time; edit the generator inputs instead.",
+    "source": "https://www.gnu.org/software/grub/manual/grub/html_node/Invoking-grub_002dmkconfig.html"
+  },
+  {
+    "id": "update-grub",
+    "name": "update-grub (Debian GRUB 2)",
+    "category": "linux",
+    "summary": "Regenerate Debian's /boot/grub/grub.cfg from the current GRUB 2 inputs.",
+    "syntax": "update-grub",
+    "examples": [
+      {
+        "cmd": "command -v update-grub",
+        "what": "Check whether the wrapper is available in this shell's search path, without running it."
+      },
+      {
+        "cmd": "sudo update-grub",
+        "what": "Disposable Debian lab only: regenerate the active menu after changing /etc/default/grub. This writes /boot/grub/grub.cfg."
+      }
+    ],
+    "notes": "Debian's grub2-common wrapper invokes grub-mkconfig -o /boot/grub/grub.cfg. It does not reinstall the loader; other distributions can use other commands or paths.",
+    "source": "https://manpages.debian.org/bookworm/grub2-common/update-grub.8.en.html"
+  },
+  {
+    "id": "grub-install",
+    "name": "grub-install (GRUB 2)",
+    "category": "linux",
+    "summary": "Install GRUB boot code for the selected firmware platform; this is not a menu refresh.",
+    "syntax": "grub-install [options] [install-device]",
+    "examples": [
+      {
+        "cmd": "grub-install --help",
+        "what": "Show supported installation options without installing anything."
+      },
+      {
+        "cmd": "grub-install --version",
+        "what": "Display the installed tool's version without touching a disk."
+      },
+      {
+        "cmd": "grub-install --target=i386-pc LAB_DISK",
+        "what": "Disposable BIOS lab VM only, as root: LAB_DISK is a placeholder for a verified sacrificial whole disk. This installs BIOS GRUB and may overwrite boot code; never substitute a host disk."
+      }
+    ],
+    "notes": "The installation target depends on the platform. The BIOS example is not a UEFI installation recipe. Do not reinstall the bootloader just to change a menu timeout or kernel argument.",
+    "source": "https://manpages.debian.org/bookworm/grub2-common/grub-install.8.en.html"
+  },
+  {
+    "id": "grub-defaults",
+    "name": "/etc/default/grub (GRUB 2)",
+    "category": "linux",
+    "summary": "Set the values grub-mkconfig uses when generating the GRUB 2 menu and Linux boot entries.",
+    "syntax": "/etc/default/grub — VARIABLE=value",
+    "examples": [
+      {
+        "cmd": "GRUB_TIMEOUT=5",
+        "what": "Illustrative file assignment, not a shell instruction: configure a five-second timeout; whether the menu is visible during it depends on GRUB_TIMEOUT_STYLE."
+      },
+      {
+        "cmd": "GRUB_CMDLINE_LINUX_DEFAULT=\"quiet\"",
+        "what": "Illustrative file assignment: add quiet to normal Linux boot entries, but not recovery entries generated separately."
+      },
+      {
+        "cmd": "grep '^GRUB_TIMEOUT' /etc/default/grub",
+        "what": "Read the configured timeout and any timeout style before deciding what behavior to expect."
+      }
+    ],
+    "notes": "This file is generator input, not the menu read by the bootloader. On a disposable lab system, regenerate the configuration with the distribution's documented command after editing it. GRUB Legacy menu.lst uses different syntax.",
+    "source": "https://www.gnu.org/software/grub/manual/grub/html_node/Simple-configuration.html"
+  },
+  {
+    "id": "apt-get",
+    "name": "apt-get",
+    "category": "linux",
+    "summary": "Refresh Debian package indexes or ask APT to plan and carry out package changes.",
+    "syntax": "apt-get [options] action [package ...]",
+    "examples": [
+      {
+        "cmd": "sudo apt-get update",
+        "what": "Disposable lab only: fetch fresh package lists from the configured repositories. This does not upgrade installed packages."
+      },
+      {
+        "cmd": "apt-get -s install tree",
+        "what": "Simulate installing tree and see which packages APT would change, without installing them."
+      }
+    ],
+    "notes": "update refreshes what APT knows is available; upgrade is a separate action. A simulation uses the package information available at the time.",
+    "source": "https://manpages.debian.org/trixie/apt/apt-get.8.en.html"
+  },
+  {
+    "id": "apt-cache",
+    "name": "apt-cache",
+    "category": "linux",
+    "summary": "Look up packages and their relationships in APT's local repository metadata.",
+    "syntax": "apt-cache depends|rdepends package",
+    "examples": [
+      {
+        "cmd": "apt-cache depends apt",
+        "what": "Show relationships declared by apt, including the packages it needs. Read the labels: a recommendation is not a mandatory dependency."
+      },
+      {
+        "cmd": "apt-cache rdepends libc6",
+        "what": "Look in the other direction: list packages in the cache that refer to libc6 as a dependency."
+      }
+    ],
+    "notes": "These queries do not install anything and can include packages that are not installed. Their freshness depends on the last APT index update.",
+    "source": "https://manpages.debian.org/trixie/apt/apt-cache.8.en.html"
+  },
+  {
+    "id": "dpkg",
+    "name": "dpkg",
+    "category": "linux",
+    "summary": "Inspect Debian's local package records to find a package's status, installed paths or file ownership.",
+    "syntax": "dpkg -s package | dpkg -L package | dpkg -S path",
+    "examples": [
+      {
+        "cmd": "dpkg -s bash",
+        "what": "Read bash's local status record, including its Status and Version fields."
+      },
+      {
+        "cmd": "dpkg -L bash",
+        "what": "List the paths recorded for the installed bash package."
+      },
+      {
+        "cmd": "dpkg -S /usr/bin/dpkg",
+        "what": "Find which installed Debian package claims this path."
+      }
+    ],
+    "notes": "dpkg delegates these lookup actions to dpkg-query. They inspect local records, not the list of packages offered by repositories; files created later by package scripts may be absent from the file list.",
+    "source": "https://manpages.debian.org/bookworm/dpkg/dpkg.1.en.html"
+  },
+  {
+    "id": "rpm",
+    "name": "rpm",
+    "category": "linux",
+    "summary": "Query the local RPM database or compare installed files with the attributes recorded for their package.",
+    "syntax": "rpm -qa | rpm -qf path | rpm --verify package",
+    "examples": [
+      {
+        "cmd": "rpm -qa",
+        "what": "List every installed RPM package. The long form is rpm --query --all."
+      },
+      {
+        "cmd": "rpm -qf /etc/exports",
+        "what": "Ask which installed package owns the NFS export table path. A locally created file may have no package owner."
+      },
+      {
+        "cmd": "rpm --verify --noscripts bash",
+        "what": "Compare bash's installed files against its RPM metadata without running a package verification script. Differences are reported by path."
+      }
+    ],
+    "notes": "In a file's verification result, S means size differs, 5 means content digest differs, and T means modification time differs. Despite the historical 5, the digest algorithm is recorded by the package and is not always MD5. These flags neither compare inode numbers nor authenticate a downloaded RPM's signature. A changed configuration file can be intentional.",
+    "source": "https://rpm.org/docs/4.20.x/man/rpm.8.html"
+  },
+  {
+    "id": "yum",
+    "name": "yum (legacy YUM)",
+    "category": "linux",
+    "summary": "Use the original YUM package manager on systems such as RHEL 7 to inspect installed and available RPM packages.",
+    "syntax": "yum list installed | yum info package",
+    "examples": [
+      {
+        "cmd": "yum list installed",
+        "what": "Show packages installed on the machine, rather than everything available from its repositories."
+      },
+      {
+        "cmd": "yum info kernel",
+        "what": "Show details such as version and architecture for matching installed or available kernel packages."
+      }
+    ],
+    "notes": "Legacy context: on RHEL 8 and later the yum command uses DNF technology. For these lookups, use dnf list installed or dnf info kernel on a DNF system; do not assume all old plugins or flags carry over.",
+    "source": "https://access.redhat.com/sites/default/files/attachments/rh_yum_cheatsheet_1214_jcs_print-1.pdf"
+  },
+  {
+    "id": "yumdownloader",
+    "name": "yumdownloader (legacy yum-utils)",
+    "category": "linux",
+    "summary": "Save an RPM from an enabled YUM repository without installing it.",
+    "syntax": "yumdownloader [--destdir directory] [--resolve] package",
+    "examples": [
+      {
+        "cmd": "yumdownloader kernel",
+        "what": "Download the kernel RPM into the current directory; the running kernel and installed packages do not change."
+      },
+      {
+        "cmd": "yumdownloader --destdir ./rpms tree",
+        "what": "Download tree to an existing writable rpms directory instead of the current directory."
+      }
+    ],
+    "notes": "Legacy YUM platforms provide this utility via yum-utils. On DNF systems, use dnf download kernel if the download command is available; some releases require a plugin. Package names and available versions depend on the enabled repositories.",
+    "source": "https://access.redhat.com/kb/10154"
+  },
+  {
+    "id": "ldconfig",
+    "name": "ldconfig",
+    "category": "linux",
+    "summary": "Build the shared-library links and cache that the glibc runtime loader consults, or inspect the current cache.",
+    "syntax": "ldconfig [-p]",
+    "examples": [
+      {
+        "cmd": "/sbin/ldconfig -p",
+        "what": "Print cached library names and their candidate paths without changing the cache."
+      },
+      {
+        "cmd": "sudo /sbin/ldconfig",
+        "what": "Disposable lab only: after adding a trusted library to a configured directory, refresh its links and the system loader cache."
+      }
+    ],
+    "notes": "ldconfig scans configured directories and the platform's trusted library directories. Its cache is normally /etc/ld.so.cache; inspecting it does not prove which library a particular program will load.",
+    "source": "https://man7.org/linux/man-pages/man8/ldconfig.8.html"
+  },
+  {
+    "id": "ld-library-path",
+    "name": "LD_LIBRARY_PATH",
+    "category": "linux",
+    "summary": "Set extra search directories for shared libraries when starting a dynamically linked program with the glibc loader.",
+    "syntax": "LD_LIBRARY_PATH=directory[:directory...] program [arguments]",
+    "examples": [
+      {
+        "cmd": "printenv LD_LIBRARY_PATH",
+        "what": "Display the exported value, if one is set. No output does not mean the loader has no other search paths."
+      },
+      {
+        "cmd": "LD_LIBRARY_PATH=/opt/study/lib /opt/study/bin/report",
+        "what": "Run a trusted local study program with its matching library directory for this invocation; the shell's setting is unchanged."
+      }
+    ],
+    "notes": "This is not a global override. For a dependency name without a slash, legacy DT_RPATH can come first if DT_RUNPATH is absent. The loader ignores LD_LIBRARY_PATH in secure-execution mode, and a dependency containing a slash is resolved as a path. Use only trusted library directories.",
+    "source": "https://man7.org/linux/man-pages/man8/ld.so.8.html"
+  },
+  {
+    "id": "lvcreate",
+    "name": "lvcreate",
+    "category": "linux",
+    "summary": "Allocate space from a volume group (VG) to create a named logical volume (LV).",
+    "syntax": "lvcreate --size size --name new_lv volume_group",
+    "examples": [
+      {
+        "cmd": "sudo vgs -o vg_name,vg_free labvg",
+        "what": "In a disposable lab, check the intended VG name and the amount of unallocated space."
+      },
+      {
+        "cmd": "sudo lvcreate --size 1G --name scratch labvg",
+        "what": "Disposable lab only: allocate a new 1 GiB logical volume named scratch from free space in labvg. This does not create a filesystem."
+      }
+    ],
+    "notes": "Before changing storage, back up any data you need. labvg is a placeholder for a disposable VG you own; confirm the target, available extents and unused LV name before creating anything.",
+    "source": "https://man7.org/linux/man-pages/man8/lvcreate.8.html"
+  },
+  {
+    "id": "lvextend",
+    "name": "lvextend",
+    "category": "linux",
+    "summary": "Increase a logical volume's block capacity; growing a filesystem inside it is a separate operation unless requested.",
+    "syntax": "lvextend [--resizefs] --size +increment volume_group/logical_volume",
+    "examples": [
+      {
+        "cmd": "sudo lvextend --size +512M labvg/scratch",
+        "what": "Disposable lab only: add 512 MiB to this LV using free VG extents. The plus sign specifies an increase, not a final size."
+      },
+      {
+        "cmd": "sudo lvextend --resizefs --size +512M labvg/ext4demo",
+        "what": "Disposable lab alternative: request both LV growth and filesystem growth for an existing ext4 lab LV with supported resize tools."
+      }
+    ],
+    "notes": "Back up first and verify the lab LV, filesystem type and free VG space. Without --resizefs, extend the filesystem separately if needed: ext4 uses resize2fs on the LV device and supports online growth when the kernel/filesystem supports it; XFS uses xfs_growfs on the mounted filesystem and has no shrink support. These are alternative examples, not sequential steps. Filesystem-specific source: https://man7.org/linux/man-pages/man8/resize2fs.8.html and https://man7.org/linux/man-pages/man8/xfs_growfs.8.html.",
+    "source": "https://man7.org/linux/man-pages/man8/lvextend.8.html"
+  },
+  {
+    "id": "lvremove",
+    "name": "lvremove",
+    "category": "linux",
+    "summary": "Delete a named logical volume and, for a standard LV, return its allocated space to its volume group.",
+    "syntax": "lvremove volume_group/logical_volume",
+    "examples": [
+      {
+        "cmd": "sudo lvs -o vg_name,lv_name,origin,lv_size labvg",
+        "what": "In the disposable lab VG, identify the exact scratch volume and check whether any snapshot names it as their origin."
+      },
+      {
+        "cmd": "sudo lvremove labvg/discard_me",
+        "what": "Disposable lab only: delete the specific, unused LV named discard_me after verifying its identity. Its data will be lost."
+      }
+    ],
+    "notes": "Back up first. Use only a deliberately expendable, unmounted LV with no users or dependent snapshots. Removing an origin also removes its snapshots; do not target the whole VG or bypass confirmation.",
+    "source": "https://man7.org/linux/man-pages/man8/lvremove.8.html"
+  },
+  {
+    "id": "lvm-snapshot",
+    "name": "LVM snapshot (classic copy-on-write)",
+    "category": "linux",
+    "summary": "Keep a point-in-time view of a logical volume by preserving old blocks as the origin changes.",
+    "syntax": "lvcreate --snapshot --size cow_space --name snapshot_name volume_group/origin_lv",
+    "examples": [
+      {
+        "cmd": "sudo lvcreate --snapshot --size 256M --name before_edit labvg/scratch",
+        "what": "Disposable lab only: create a snapshot of an existing standard LV with 256 MiB reserved for changes, not a 256 MiB limit on the origin's visible data."
+      },
+      {
+        "cmd": "sudo lvs -o lv_name,origin,data_percent labvg/before_edit",
+        "what": "In the lab, identify the origin and see how much of the classic snapshot's change space has been used."
+      }
+    ],
+    "notes": "Back up first and confirm the lab VG has enough free extents. A classic snapshot becomes invalid if its copy-on-write area fills. Its survival depends on the underlying storage, so it is not an independent backup. Thin snapshots use a different allocation model.",
+    "source": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/storage-managing_thick_logical_volume_snapshots"
+  },
+  {
+    "id": "mount",
+    "name": "mount",
+    "category": "linux",
+    "summary": "Attach a filesystem to the directory tree so its root becomes visible at a mount point.",
+    "syntax": "mount [-t type] [-o options] source directory",
+    "examples": [
+      {
+        "cmd": "findmnt --target /mnt",
+        "what": "Identify the filesystem currently containing /mnt, even if /mnt is just a directory on the root filesystem."
+      },
+      {
+        "cmd": "sudo mount -o ro /dev/labvg/ext4demo /mnt/study",
+        "what": "Disposable lab only: attach this clean, unmounted lab filesystem read-only at the existing lab directory /mnt/study."
+      }
+    ],
+    "notes": "Back up needed data and confirm the source and target before mounting. A mount directory need not be empty: its old contents are hidden, not deleted, and become visible again after unmounting. Use an empty target to avoid hiding files you still need.",
+    "source": "https://man7.org/linux/man-pages/man8/mount.8.html"
+  },
+  {
+    "id": "tmp",
+    "name": "/tmp",
+    "category": "linux",
+    "summary": "A shared, normally world-writable directory for temporary data that applications must not rely on keeping.",
+    "syntax": "/tmp/",
+    "examples": [
+      {
+        "cmd": "findmnt --target /tmp --output TARGET,SOURCE,FSTYPE,OPTIONS",
+        "what": "Find the filesystem behind /tmp: it might be the root filesystem, a dedicated disk filesystem, or tmpfs."
+      },
+      {
+        "cmd": "df -h / /tmp",
+        "what": "Compare the reported filesystems and free space for root and temporary files. Equal capacity alone does not establish whether storage is shared."
+      }
+    ],
+    "notes": "A dedicated filesystem with its own capacity can keep temporary files from consuming the root filesystem's free blocks. A size-limited tmpfs is another option; it uses memory and can use swap. A separate partition is not required on every system, and a mount point alone does not impose a separate limit (a bind mount can share storage).",
+    "source": "https://systemd.io/TEMPORARY_DIRECTORIES/"
+  },
+  {
+    "id": "etc-exports",
+    "name": "/etc/exports",
+    "category": "linux",
+    "summary": "An NFS server's configuration table naming the local directories clients may mount, the allowed clients, and their export options.",
+    "syntax": "directory client(options) [client(options) ...]",
+    "examples": [
+      {
+        "cmd": "cat /etc/exports",
+        "what": "Read the configured export rules on a server that has this file; this does not change or activate them."
+      },
+      {
+        "cmd": "rpm -qf /etc/exports",
+        "what": "On an RPM system, ask the local database which installed package owns the path; this does not list the NFS clients."
+      }
+    ],
+    "notes": "Separate client entries with spaces, but keep each client's parentheses next to its name. The file may be absent or locally created, so the RPM ownership query need not return a package.",
+    "source": "https://man7.org/linux/man-pages/man5/exports.5.html"
+  },
+  {
+    "id": "kernel-init",
+    "name": "init= (kernel boot parameter)",
+    "category": "linux",
+    "summary": "Select a different userspace init executable instead of the normal root-filesystem init.",
+    "syntax": "init=/absolute/path/to/program",
+    "examples": [
+      {
+        "cmd": "init=/sbin/init",
+        "what": "Illustrative boot-menu token, not a shell command: select the conventional root-filesystem init explicitly on a disposable lab host."
+      },
+      {
+        "cmd": "cat /proc/cmdline",
+        "what": "Inspect the arguments used for this boot; look for an init= override without changing them."
+      }
+    ],
+    "notes": "A replacement init runs with PID 1 responsibilities; an unsuitable program may leave the machine without its normal service manager. init= differs from rdinit=, which selects early ramdisk init. Do not use init overrides as a production recovery recipe.",
+    "source": "https://www.kernel.org/doc/html/latest/admin-guide/kernel-parameters.html"
+  },
+  {
+    "id": "ld-so-cache",
+    "name": "/etc/ld.so.cache",
+    "category": "linux",
+    "summary": "A binary cache of candidate shared-library paths maintained by ldconfig for the runtime loader.",
+    "syntax": "ldconfig -p [-C cache-file]",
+    "examples": [
+      {
+        "cmd": "ldconfig -p",
+        "what": "Decode and print the default cache without rewriting it."
+      },
+      {
+        "cmd": "ldconfig -p -C /etc/ld.so.cache",
+        "what": "Print that explicitly selected cache file; this is not an instruction to read or edit it as text."
+      }
+    ],
+    "notes": "This is generated binary data, not a text configuration file. Configure trusted library directories through the platform's loader configuration and use ldconfig to rebuild the cache; a cached candidate does not guarantee a particular program will load it.",
+    "source": "https://man7.org/linux/man-pages/man8/ldconfig.8.html"
+  }
+]

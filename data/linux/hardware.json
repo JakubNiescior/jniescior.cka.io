@@ -1,0 +1,92 @@
+[
+  {
+    "id": "lnx-004",
+    "category": "linux",
+    "domain": "hardware",
+    "type": "mcq",
+    "q": "An administrator makes a valid, permitted write to a writable /proc/sys kernel setting. What does this interface provide?",
+    "answer": 0,
+    "explain": "(owner's Q4) /proc/sys exposes runtime kernel controls; only supported writable entries can be changed. The general /proc tree also contains read-only information, and persistence requires separate configuration.",
+    "source": "https://www.kernel.org/doc/html/latest/admin-guide/sysctl/index.html",
+    "commands": [
+      "proc"
+    ],
+    "options": [
+      "A kernel setting changed at runtime, without automatically making it persistent",
+      "A disk-backed configuration saved automatically for the next boot",
+      "A read-only report that cannot accept any writes",
+      "An interface whose entire tree is accessible only to root"
+    ]
+  },
+  {
+    "id": "lnx-005",
+    "category": "linux",
+    "domain": "hardware",
+    "type": "multi",
+    "q": "On a current Linux host with udev, which TWO descriptions of device management are accurate?",
+    "answer": [
+      1,
+      3
+    ],
+    "explain": "(owner's Q5) udev reads local rules and handles add, remove and change events. Modern /dev commonly uses kernel-managed devtmpfs; the older blanket claim that udev mounts a tmpfs is not portable.",
+    "source": "https://www.freedesktop.org/software/systemd/man/latest/udev.html",
+    "commands": [
+      "dev",
+      "udev-rules",
+      "udevadm",
+      "mknod"
+    ],
+    "options": [
+      "Boot creates nodes for every device model the kernel could ever support",
+      "Administrator rules belong in /etc/udev/rules.d/",
+      "Using udev disables the mknod facility",
+      "udev reacts to kernel device events and can manage permissions or symlinks",
+      "The device tree is restored from /etc/udev/dev on every boot"
+    ]
+  },
+  {
+    "id": "lnx-006",
+    "category": "linux",
+    "domain": "hardware",
+    "type": "multi",
+    "q": "Which TWO settings would normally be chosen in PC firmware setup rather than stored as Linux operating-system configuration?",
+    "answer": [
+      0,
+      3
+    ],
+    "explain": "(owner's Q6) Firmware setup controls boot-device priority and hardware settings. Linux kernel versions, hostnames and time-zone configuration belong to the operating system.",
+    "source": "https://learning.lpi.org/en/learning-materials/101-500/101/101.1/101.1_01/",
+    "commands": [],
+    "options": [
+      "Priority of devices to try when booting",
+      "Version of the installed Linux kernel",
+      "The operating-system time-zone name",
+      "Whether onboard hardware is enabled and its firmware configuration",
+      "The hostname used by Linux"
+    ]
+  },
+  {
+    "id": "lnx-010",
+    "category": "linux",
+    "domain": "hardware",
+    "type": "multi",
+    "q": "With appropriate verbosity and access to device configuration, which THREE details can lspci report? Consider PCIe link speed only for devices exposing that capability.",
+    "answer": [
+      0,
+      1,
+      3
+    ],
+    "explain": "(owner's Q10) lspci describes PCI devices; -vv exposes detailed capabilities and -nn shows numeric identifiers with names. IRQ information and supported PCIe link fields are device-dependent, not a promise of a universal bus-speed reading. Upstream LnkCap/LnkSta speed implementation: https://github.com/pciutils/pciutils/blob/master/ls-caps.c#L822-L864",
+    "source": "https://man7.org/linux/man-pages/man8/lspci.8.html",
+    "commands": [
+      "lspci"
+    ],
+    "options": [
+      "Interrupt information for a PCI device",
+      "PCIe link capability/status speed when available",
+      "The chemistry of the system battery",
+      "PCI vendor and device identifiers",
+      "The Ethernet interface MAC address"
+    ]
+  }
+]

@@ -1,0 +1,377 @@
+[
+  {
+    "id": "cka-031",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "recall",
+    "q": "Save live etcd to /opt/snap.db. Endpoint is https://127.0.0.1:2379; CA is /etc/kubernetes/pki/etcd/ca.crt; client cert/key are /etc/kubernetes/pki/apiserver-etcd-client.crt and .key. Run with permission to read keys and write /opt.",
+    "options": [],
+    "answer": "sudo env ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 \\\n  --cacert=/etc/kubernetes/pki/etcd/ca.crt \\\n  --cert=/etc/kubernetes/pki/apiserver-etcd-client.crt \\\n  --key=/etc/kubernetes/pki/apiserver-etcd-client.key \\\n  snapshot save /opt/snap.db",
+    "explain": "Use the endpoint and client TLS files from the actual etcd/API server configuration. The snapshot contains sensitive cluster state; protect and encrypt it at rest. ",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-032",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "recall",
+    "q": "In an isolated single-member etcd recovery lab, all API servers and etcd are stopped. Restore /opt/snap.db offline into a NEW directory /var/lib/etcd-restored. Give the restore command, not the complete cluster restart procedure.",
+    "options": [],
+    "answer": "sudo etcdutl --data-dir=/var/lib/etcd-restored snapshot restore /opt/snap.db",
+    "explain": "etcdutl performs offline restoration; etcdctl is for live network operations. Before restart, point the etcd configuration/hostPath and kubeadm dataDir at the restored location as appropriate; a real multi-member recovery also needs correct member topology and the upstream recovery procedure.",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-033",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "recall",
+    "q": "Inspect the hash, revision, key count and size of /opt/snap.db using the supported offline etcd utility.",
+    "options": [],
+    "answer": "sudo etcdutl --write-out=table snapshot status /opt/snap.db",
+    "explain": "Use etcdutl for offline snapshot inspection. etcdctl snapshot status was deprecated and removed from newer etcd releases.",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-034",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "recall",
+    "q": "On the first control-plane node, kubeadm has already been upgraded to the selected target version. Check whether the cluster can upgrade before applying it.",
+    "options": [],
+    "answer": "sudo kubeadm upgrade plan",
+    "explain": "The plan checks upgrade eligibility and reports available targets and component configuration versions. This is not a replacement for backups and prerequisite checks.",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-035",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "recall",
+    "q": "In a prepared kubeadm lab upgrading from 1.36 to 1.37.1, the target kubeadm package is installed and upgrade plan is approved. Run ONLY the first control-plane apply step.",
+    "options": [],
+    "answer": "sudo kubeadm upgrade apply v1.37.1",
+    "explain": "The first control-plane node uses upgrade apply. Additional control-plane nodes use upgrade node; draining before kubelet minor upgrades and upgrading/restarting kubelet are separate required steps.",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-036",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "recall",
+    "q": "Write a Role named pod-reader in namespace shop granting only get/list/watch on Pods in the core API group.",
+    "options": [],
+    "answer": "apiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: pod-reader\n  namespace: shop\nrules:\n- apiGroups: [\"\"]\n  resources: [\"pods\"]\n  verbs: [\"get\", \"list\", \"watch\"]",
+    "explain": "The empty API group denotes core resources. This defines permissions but grants them to nobody until a binding exists.",
+    "source": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-037",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "recall",
+    "q": "Role pod-reader and ServiceAccount reader already exist in namespace shop. Bind that Role to that ServiceAccount as read-pods.",
+    "options": [],
+    "answer": "kubectl -n shop create rolebinding read-pods --role=pod-reader --serviceaccount=shop:reader",
+    "explain": "The RoleBinding grants the Role within shop. The ServiceAccount subject is identified by its namespace and name.",
+    "source": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_create/kubectl_create_rolebinding/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-038",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "recall",
+    "q": "Render a Kustomize overlay in ./overlays/prod without submitting objects to a cluster.",
+    "options": [],
+    "answer": "kubectl kustomize ./overlays/prod",
+    "explain": "kubectl has built-in Kustomize rendering. Inspect the result before applying configuration changes.",
+    "source": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-039",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "recall",
+    "q": "Apply the reviewed resources produced by ./overlays/prod/kustomization.yaml.",
+    "options": [],
+    "answer": "kubectl apply -k ./overlays/prod",
+    "explain": "-k points to a directory containing a kustomization file, not directly to an ordinary resource YAML. Rendering and applying are separate operations.",
+    "source": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-040",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "recall",
+    "q": "Assume you are authorized to impersonate ServiceAccount shop:reader. Check whether that ServiceAccount can list Pods in namespace shop.",
+    "options": [],
+    "answer": "kubectl auth can-i list pods -n shop --as=system:serviceaccount:shop:reader",
+    "explain": "can-i evaluates authorization for the requested action. Impersonation itself requires authorization; a normal user cannot assume arbitrary identities.",
+    "source": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-041",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "Before restoring etcd cluster state, what does the Kubernetes recovery guide require?",
+    "options": [
+      "Keep all API servers writing during restore",
+      "Stop all API server instances, restore etcd state, then restart API servers",
+      "Only delete the CoreDNS Service",
+      "Restore over a live etcd data directory"
+    ],
+    "answer": 1,
+    "explain": "Restoring while API servers are active is unsafe. The guide also recommends restarting components that may retain stale state.",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-042",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "A three-member etcd cluster loses one member. Why can it still commit changes if the remaining two communicate?",
+    "options": [
+      "Each member is an independent writable database",
+      "Every Kubernetes node stores a writable etcd replica",
+      "Two members still form a majority",
+      "The API server ignores etcd consistency"
+    ],
+    "answer": 2,
+    "explain": "etcd relies on quorum. A majority loss is a different failure: Kubernetes cannot persist new cluster-state changes.",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-043",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "Which kubeadm minor-version upgrade path is supported?",
+    "options": [
+      "Upgrade sequentially through minor versions rather than skipping a minor",
+      "Skip any number of minors if kubectl is current",
+      "Upgrade worker kubelets to a newer minor than the API server first",
+      "Replace only CoreDNS to upgrade Kubernetes"
+    ],
+    "answer": 0,
+    "explain": "Skipping minor versions with kubeadm is unsupported. Follow the documented upgrade sequence and version-skew policy.",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-044",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "What is the high-level kubeadm cluster upgrade order?",
+    "options": [
+      "Workers, then every control-plane node simultaneously",
+      "CoreDNS only, then workers",
+      "All kubelets first, then etcd only",
+      "First control-plane node, additional control-plane nodes, then workers"
+    ],
+    "answer": 3,
+    "explain": "Upgrade the control plane before workers and handle control-plane nodes sequentially. Drain before each kubelet minor-version upgrade.",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-045",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "A RoleBinding in namespace team-a references a ClusterRole that reads Secrets. What scope does this binding grant?",
+    "options": [
+      "Every namespace because ClusterRole is cluster-scoped",
+      "Only namespaced permissions within team-a",
+      "Only cluster-scoped Node permissions",
+      "No access because RoleBinding cannot reference ClusterRole"
+    ],
+    "answer": 1,
+    "explain": "A RoleBinding can reuse a ClusterRole while restricting the grant to the binding namespace. ClusterRoleBinding grants cluster-wide access.",
+    "source": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-046",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "One Role grants get on Pods and another grants list. Can a third Role deny get?",
+    "options": [
+      "Yes, by an empty verbs list",
+      "Yes, by a lower priority field",
+      "No; RBAC permissions are additive and contain no deny rules",
+      "Yes, by naming the Role deny"
+    ],
+    "answer": 2,
+    "explain": "RBAC combines allowed permissions. Removing access requires removing or changing the relevant grants, not adding a deny Role.",
+    "source": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-047",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "You must change an existing RoleBinding to reference a different Role. Which field prevents an in-place switch?",
+    "options": [
+      "roleRef is immutable; recreate the binding with the intended reference",
+      "metadata.labels is immutable",
+      "subjects can never change",
+      "namespace must be set to all"
+    ],
+    "answer": 0,
+    "explain": "The RBAC API does not allow modifying roleRef after creation. Review the intended grant before deleting and recreating a binding.",
+    "source": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-048",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "A vendor distributes preconfigured Kubernetes resources as a chart. Which tool manages that package?",
+    "options": [
+      "etcdutl",
+      "crictl",
+      "CoreDNS",
+      "Helm"
+    ],
+    "answer": 3,
+    "explain": "Kubernetes documents Helm as a package manager for preconfigured resources called charts. It also manages releases of those packages.",
+    "source": "https://kubernetes.io/docs/reference/tools/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-049",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "You need to install and maintain a packaged cluster component as a release. Which tool directly provides that model?",
+    "options": [
+      "Kubelet staticPodPath",
+      "Helm",
+      "An EndpointSlice",
+      "A PVC"
+    ],
+    "answer": 1,
+    "explain": "Helm manages packages of preconfigured Kubernetes resources called charts and their releases.",
+    "source": "https://kubernetes.io/docs/reference/tools/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-050",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "Which extension interface is normally used by Linux runtimes to configure Pod networking?",
+    "options": [
+      "CSI",
+      "RBAC",
+      "CNI",
+      "HPA"
+    ],
+    "answer": 2,
+    "explain": "CNI is the network integration interface. A network implementation may also enforce policy and replace Service proxying.",
+    "source": "https://kubernetes.io/docs/concepts/services-networking/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-051",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "Which interface lets Kubernetes integrate additional storage systems through drivers?",
+    "options": [
+      "CSI",
+      "CRI",
+      "CNI",
+      "HTTPRoute"
+    ],
+    "answer": 0,
+    "explain": "The Container Storage Interface exposes storage functionality such as persistent volumes through storage drivers. It is not the container runtime interface.",
+    "source": "https://kubernetes.io/docs/concepts/extend-kubernetes/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-052",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "Which pairing correctly identifies CRI?",
+    "options": [
+      "API server to CoreDNS via DNS",
+      "Scheduler to StorageClass via a shell",
+      "Ingress to GatewayClass via HTTP",
+      "Kubelet to container runtime through a gRPC interface"
+    ],
+    "answer": 3,
+    "explain": "CRI defines the kubelet/runtime integration. A compatible runtime is needed on each node to launch Pods and containers.",
+    "source": "https://kubernetes.io/docs/concepts/architecture/cri/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-053",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "Installing a CustomResourceDefinition makes a new kind available. Does that alone implement database failover for its objects?",
+    "options": [
+      "Yes, CRDs include all reconciliation logic automatically",
+      "No; a controller/operator must implement the behavior",
+      "Yes, the scheduler interprets all custom fields",
+      "No, custom resources cannot store desired state"
+    ],
+    "answer": 1,
+    "explain": "A custom API defines objects, not arbitrary application lifecycle behavior. Combine it with a controller to reconcile desired and actual state.",
+    "source": "https://kubernetes.io/docs/concepts/extend-kubernetes/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-054",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "What distinguishes an operator pattern from merely storing custom objects?",
+    "options": [
+      "An operator replaces the API server",
+      "An operator is any namespace label",
+      "An application-aware control loop automates operational behavior from desired state",
+      "An operator is a Helm chart without a controller"
+    ],
+    "answer": 2,
+    "explain": "Operators use the controller pattern to manage applications, often stateful ones. Custom resources commonly provide the declarative API.",
+    "source": "https://kubernetes.io/docs/concepts/extend-kubernetes/",
+    "category": "cka"
+  },
+  {
+    "id": "cka-055",
+    "track": "CKA",
+    "domain": "Cluster Architecture, Installation & Configuration",
+    "type": "mcq",
+    "q": "In kubeadm HA topologies, what distinguishes external etcd from stacked etcd?",
+    "options": [
+      "External etcd runs on separate hosts, decoupling etcd membership from control-plane hosts",
+      "External etcd has no quorum requirement",
+      "Stacked etcd stores data only inside CoreDNS",
+      "External etcd eliminates the need for API server endpoints"
+    ],
+    "answer": 0,
+    "explain": "Stacked topology places an etcd member with each control-plane node. External topology separates those failure domains at the cost of more hosts.",
+    "source": "https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/ha-topology/",
+    "category": "cka"
+  }
+]

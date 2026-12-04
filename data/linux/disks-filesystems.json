@@ -1,0 +1,66 @@
+[
+  {
+    "id": "lnx-021",
+    "category": "linux",
+    "domain": "disks-filesystems",
+    "type": "multi",
+    "q": "Which THREE are normal LVM capabilities? Assume sufficient storage and use separate filesystem tools when necessary.",
+    "answer": [
+      1,
+      3,
+      4
+    ],
+    "explain": "(owner's Q21) LVM supports logical-volume sizing, snapshots, and creation/removal of volumes. Filesystem resizing is separate unless explicitly requested, snapshots are not independent backups, and encryption is not automatic.",
+    "source": "https://man7.org/linux/man-pages/man8/lvm.8.html",
+    "commands": [
+      "lvcreate",
+      "lvextend",
+      "lvremove",
+      "lvm-snapshot"
+    ],
+    "options": [
+      "Build an array with a RAID level named 9",
+      "Change the capacity of logical volumes",
+      "Encrypt every logical volume automatically without another encryption layer",
+      "Take logical-volume snapshots",
+      "Allocate new logical volumes and remove expendable ones"
+    ]
+  },
+  {
+    "id": "lnx-026",
+    "category": "linux",
+    "domain": "disks-filesystems",
+    "type": "mcq",
+    "q": "Assume a normal directory mount and sufficient permissions. What happens if the existing mount directory contains files before another filesystem is attached there?",
+    "answer": 0,
+    "explain": "(owner's Q26) Mounting overlays the directory without deleting its prior contents. An existing non-empty directory can be a mount point; permissions and other mount restrictions still apply.",
+    "source": "https://man7.org/linux/man-pages/man8/mount.8.html",
+    "commands": [
+      "mount"
+    ],
+    "options": [
+      "Its old files remain on the underlying filesystem but are hidden until unmount",
+      "Mounting is forbidden unless the directory is empty",
+      "The directory must carry the set-user-ID permission bit",
+      "The old files are deleted when the mount succeeds"
+    ]
+  },
+  {
+    "id": "lnx-029",
+    "category": "linux",
+    "domain": "disks-filesystems",
+    "type": "input",
+    "q": "Give the full path of the shared temporary directory directly under / used for short-lived files not expected to survive reboot. Giving it its own capacity-limited filesystem can isolate that data from root-filesystem space.",
+    "answer": "/tmp",
+    "explain": "(owner's Q29) /tmp is the short-lived shared temporary directory; /var/tmp has a different persistence purpose. A dedicated disk filesystem or size-limited tmpfs can isolate its capacity; a separate partition is an option, not a universal requirement.",
+    "source": "https://systemd.io/TEMPORARY_DIRECTORIES/",
+    "commands": [
+      "tmp",
+      "mount"
+    ],
+    "accept": [
+      "/tmp",
+      "/tmp/"
+    ]
+  }
+]
